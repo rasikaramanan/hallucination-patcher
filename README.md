@@ -6,7 +6,7 @@ This study evaluates Qwen3.5-0.8B on 100 fixed TriviaQA question groups: the ori
 
 ## Quick start: reproduce the reference figures
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), clone this repository's `qa-paraphrase-study` branch, and enter `qa_paraphrase_handoff/`. All commands below run from that folder. Python 3.12 is selected by `pyproject.toml`.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and clone this repository's `qa-paraphrase-study` branch. Run all commands below from the repository root, which contains this README and `pyproject.toml`. Python 3.12 is selected by `pyproject.toml`.
 
 ```bash
 uv sync --locked
