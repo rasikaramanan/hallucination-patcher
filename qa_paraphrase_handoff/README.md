@@ -14,9 +14,31 @@ uv run --no-sync python scripts/summarize.py --input reference --out runs/refere
 uv run --no-sync python scripts/plot.py --input runs/reference --out runs/reference/plots
 ```
 
-These commands require no model download or GPU. They recompute summaries, pair-level and adjacent-layer tables, and seven PNGs from committed numerical measurements. The summary command checks the reference hashes, response-bound judgments, coverage, margin identities, and published numerical summaries.
+These commands require no model download or GPU. They recompute summaries, pair-level and adjacent-layer tables, and all 23 reference PNGs from committed numerical measurements. The summary command checks the reference hashes, response-bound judgments, coverage, margin identities, and published numerical summaries. `summarize.py` computes adjacent changes within each fixed pair before aggregation; `plot.py` renders the aggregate chart, heatmap, and every question-level adjacent chart from those results.
 
 The committed PNGs are in `reference/plots/`; regenerated figures are in `runs/reference/plots/`. Numerical inputs reproduce the findings without requiring identical inference on different hardware. Rendering details can vary with fonts and operating systems.
+
+Both locations use this folder structure:
+
+```text
+plots/
+├── overview/
+│   └── correctness_overview.png
+├── logit_lens/
+│   ├── mixed_layer_trajectories.png
+│   └── comparison_overview.png
+├── patching/
+│   ├── patching_heatmaps.png
+│   ├── aggregate_rates.png
+│   └── piano_full_answers.png
+└── adjacent_layers/
+    ├── adjacent_layer_jumps.png
+    ├── adjacent_layer_heatmap.png
+    └── questions/
+        └── <question_id>_adjacent.png
+```
+
+The adjacent-layer folder contains the complete set of 17 adjacent-layer figures from the causal patching study: the question-balanced aggregate chart, the 15-question heatmap, and 15 individual question charts. The heatmap shows signed mean changes in the final correct-minus-wrong margin, with a star marking each question's largest absolute change. Individual question charts show repair and reverse changes using relevant donors; unrelated-control values remain available in the adjacent-step tables. All these figures omit the direct-readout endpoint at layer 24. New model runs generate one individual adjacent chart per eligible patched question.
 
 ## Dataset and provenance
 
@@ -177,7 +199,7 @@ Pairs share questions and variants; searching across layers is descriptive rathe
 - `candidate_spec.json`, `candidate_curves.jsonl`, and exclusions: prompt and conditional probes.
 - `pair_selection.json`, `patch_records/`, and `patches.jsonl`: selected donors, full intervention grid, numerical safeguards, and continuations.
 - `analysis/`: summary JSON, response and pair tables, adjacent-step tables, and numerical plot inputs.
-- `plots/`: PNGs only. No HTML is produced.
+- `plots/`: PNGs organized into `overview/`, `logit_lens/`, `patching/`, and `adjacent_layers/`; individual adjacent charts are under `adjacent_layers/questions/`. No HTML is produced.
 
 Local run manifests record backend, hardware/runtime provenance, package versions, dtypes, checkpoint revision, seeds, prompt IDs, and input/code hashes. They remain in ignored `runs/`. Resume requires matching configuration; choose a new run directory after changing the implementation or inputs. Reference manifests contain scientific settings and artifact hashes without machine specifications or execution logs.
 

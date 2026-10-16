@@ -1,4 +1,4 @@
-"""Render the seven reference figures from numerical results; no model or HTML."""
+"""Render organized study, patching, and adjacent-layer PNGs without a model."""
 import argparse
 from collections import Counter, defaultdict
 import os
@@ -18,7 +18,9 @@ DISPLAY = {"repair": "Correct donor → originally wrong run", "reverse": "Wrong
 
 
 def save(fig, out, name, dpi):
-    fig.savefig(out / name, dpi=dpi)
+    path = out / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=dpi)
     plt.close(fig)
 
 
@@ -40,7 +42,7 @@ def study_plots(data, summary, questions, out):
     axes[1].bar(STYLES, [summary["study"]["per_variant_reviewed_correct"][s] for s in STYLES], color="#3973a5")
     axes[1].tick_params(axis="x", rotation=30)
     axes[1].set(ylabel=f"Correct answers / {len(groups)}", title="Reviewed answer correctness by prompt version", ylim=(0, len(groups)))
-    save(fig, out, "correctness_overview.png", 180)
+    save(fig, out, "overview/correctness_overview.png", 180)
     def alias_available(qid):
         return bool(layers[key(by_q[qid][0])][0]["best_single_token_alias_logprob"] != "")
     candidates = sorted((g for g in groups if g["outcome"] == "mixed" and not g["source_flagged"]),
@@ -65,7 +67,7 @@ def study_plots(data, summary, questions, out):
     for ax in list(axes.flat)[len(candidates):]:
         ax.axis("off")
     fig.suptitle("Pre-answer logit-lens trajectories: green = correct output, red = incorrect\nDescriptive readouts; not causal localization", fontsize=14)
-    save(fig, out, "mixed_layer_trajectories.png", 180)
+    save(fig, out, "logit_lens/mixed_layer_trajectories.png", 180)
 
 
 def competing_plot(data, prompts, out):
@@ -145,26 +147,78 @@ def patch_plots(data, out):
                    xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24])
         fig.suptitle("Piano/trumpet: complete greedy continuations after a one-time patch\nGreen = Piano; red = trumpet; yellow = other answer · row labels identify each incorrect paraphrase")
         save(fig, out, "piano_full_answers.png", 180)
-    means = data["adjacent_question_means"]
-    aggregate = {c: [float(np.mean([r["mean_margin_jump"] for r in means if r["condition"] == c and r["layer"] == l])) for l in range(2, 24)] for c in DISPLAY}
+
+
+def adjacent_panel(ax, values, control, title, show_control=True):
+    # Preserve the framed axes used by the original adjacent-layer figures.
+    ax.spines["top"].set_visible(True)
+    ax.spines["right"].set_visible(True)
+    layers = np.arange(2, 24)
+    ax.bar(layers, values, color=[GREEN if v >= 0 else "#bd3344" for v in values], alpha=.85, label="Same-question patch")
+    if show_control:
+        ax.plot(layers, control, color="#555", ls="--", lw=1.3, marker=".", label="Different-question patch")
+    j = int(np.argmax(np.abs(values)))
+    ax.scatter([j + 2], [values[j]], s=140, marker="*", color="#e1a112", edgecolor="black", zorder=4)
+    ax.set(title=title + f"\nLargest step: {j+1} → {j+2} ({values[j]:+.3f})", xlabel="Patch moved from layer L−1 to layer L",
+           ylabel="Change in final correct-minus-wrong score", xticks=[2, 4, 8, 12, 16, 20, 23])
+    ax.axhline(0, color="black", lw=.7)
+    ax.grid(axis="y", alpha=.15)
+    ax.legend(fontsize=8)
+
+
+def adjacent_plots(data, prompts, out):
+    records = sorted(data["patches"], key=lambda r: r["pair_id"])
+    if not records:
+        return
+    groups = defaultdict(list)
+    for r in records:
+        groups[r["question_id"]].append(r)
+    qids = sorted(groups)
+    means = defaultdict(list)
+    for r in data["adjacent_question_means"]:
+        means[r["question_id"], r["condition"]].append(r)
+    qm = {}
+    for c in DISPLAY:
+        values = []
+        for q in qids:
+            part = sorted(means[q, c], key=lambda r: r["layer"])
+            require([r["layer"] for r in part] == list(range(2, 24)), "Expected adjacent steps 1→2 through 22→23 for each question and condition.")
+            values.append([r["mean_margin_jump"] for r in part])
+        qm[c] = np.array(values)
+        require(np.isfinite(qm[c]).all(), "Nonfinite adjacent-layer means.")
+    # summarize.py already computes differences within each fixed pair before
+    # averaging within questions. Give each question equal weight here.
+    aggregate = {c: qm[c].mean(axis=0) for c in DISPLAY}
     fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)
-    for ax, c, control, title in [(axes[0], "repair", "unrelated_wrong", "Repair: does the next patch site help more?"), (axes[1], "reverse", "unrelated_correct", "Reverse: does the next patch site hurt more?")]:
-        # Preserve the original adjacent-step figure's framed axes.
-        ax.spines["top"].set_visible(True)
-        ax.spines["right"].set_visible(True)
-        values = aggregate[c]
-        ax.bar(range(2, 24), values, color=[GREEN if v >= 0 else "#bd3344" for v in values], alpha=.85, label="Same-question patch")
-        ax.plot(range(2, 24), aggregate[control], color="#555", ls="--", lw=1.3, marker=".", label="Different-question patch")
-        j = int(np.argmax(np.abs(values)))
-        ax.scatter([j + 2], [values[j]], s=140, marker="*", color="#e1a112", edgecolor="black", zorder=4)
-        ax.set(title=title + f"\nLargest step: {j+1} → {j+2} ({values[j]:+.3f})", xlabel="Patch moved from layer L−1 to layer L",
-               ylabel="Change in final correct-minus-wrong score", xticks=[2, 4, 8, 12, 16, 20, 23])
-        ax.axhline(0, color="black", lw=.7)
-        ax.grid(axis="y", alpha=.15)
-        ax.legend(fontsize=8)
+    adjacent_panel(axes[0], aggregate["repair"], aggregate["unrelated_wrong"], "Repair: does the next patch site help more?")
+    adjacent_panel(axes[1], aggregate["reverse"], aggregate["unrelated_correct"], "Reverse: does the next patch site hurt more?")
     fig.suptitle("Where does the patching effect change most?\nGreen = shift toward correct; red = shift toward wrong · each question has equal weight", fontsize=13)
     fig.supxlabel("Each bar compares TWO separate patched runs. It is not the logit-lens change inside one forward pass. Layer 24 is excluded.", fontsize=9)
     save(fig, out, "adjacent_layer_jumps.png", 180)
+
+    limit = max(np.max(np.abs(qm["repair"])), np.max(np.abs(qm["reverse"])))
+    fig, axes = plt.subplots(1, 2, figsize=(15, 8), constrained_layout=True)
+    for ax, c, title in zip(axes, ["repair", "reverse"], ["Repair patches", "Reverse patches"]):
+        ax.spines["top"].set_visible(True)
+        ax.spines["right"].set_visible(True)
+        im = ax.imshow(qm[c], aspect="auto", cmap="RdYlGn", vmin=-limit, vmax=limit, interpolation="nearest")
+        ax.set(title=title, yticks=range(len(qids)), yticklabels=qids, xticks=[0, 2, 6, 10, 14, 18, 21],
+               xticklabels=[2, 4, 8, 12, 16, 20, 23], xlabel="Later patch layer L (compared with L−1)")
+        for i in range(len(qids)):
+            j = int(np.argmax(np.abs(qm[c][i])))
+            ax.scatter(j, i, marker="*", s=85, color="#222", edgecolor="white", lw=.6)
+    fig.colorbar(im, ax=axes.tolist(), label="Mean adjacent change in final correct-minus-wrong score", shrink=.7)
+    fig.suptitle("Largest changes by question · star marks the largest absolute jump in each row\nGreen = toward correct; red = toward wrong; pale yellow ≈ no change", fontsize=13)
+    save(fig, out, "adjacent_layer_heatmap.png", 180)
+
+    for i, q in enumerate(qids):
+        fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)
+        adjacent_panel(axes[0], qm["repair"][i], qm["unrelated_wrong"][i], "Repair: correct donor → wrong run", False)
+        adjacent_panel(axes[1], qm["reverse"][i], qm["unrelated_correct"][i], "Reverse: wrong donor → correct run", False)
+        question = prompts[groups[q][0]["wrong_key"]]
+        fig.suptitle(q + " · adjacent patch-site changes\n" + textwrap.fill(question, 130), fontsize=10)
+        fig.supxlabel("Mean within this question; relevant donors only. Green = toward correct; red = toward wrong. Layer 24 excluded. Control values are in the table and CSV.", fontsize=9)
+        save(fig, out / "questions", q + "_adjacent.png", 170)
 
 
 def main():
@@ -181,8 +235,9 @@ def main():
     prompts = {key(r): r["question"] for r in prompt_rows}
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
     study_plots(data, summary, questions, out)
-    competing_plot(data, prompts, out)
-    patch_plots(data, out)
+    competing_plot(data, prompts, out / "logit_lens")
+    patch_plots(data, out / "patching")
+    adjacent_plots(data, prompts, out / "adjacent_layers")
     print(f"Saved PNG plots to {out}")
 
 
