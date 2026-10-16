@@ -1,0 +1,190 @@
+"""Render the seven reference figures from numerical results; no model or HTML."""
+import argparse
+from collections import Counter, defaultdict
+import os
+from pathlib import Path
+import textwrap
+from common import ROOT, STYLES, key, output_dir, read_json, require, sha
+
+os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache/matplotlib"))
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+GREEN, RED = "#168163", "#c24743"
+DISPLAY = {"repair": "Correct donor → originally wrong run", "reverse": "Wrong donor → originally correct run",
+           "unrelated_wrong": "Different-question donor → originally wrong run", "unrelated_correct": "Different-question donor → originally correct run"}
+
+
+def save(fig, out, name, dpi):
+    fig.savefig(out / name, dpi=dpi)
+    plt.close(fig)
+
+
+def study_plots(data, summary, questions, out):
+    rows, groups = data["responses"], data["groups"]
+    by_q, layers = defaultdict(list), defaultdict(list)
+    for r in rows:
+        by_q[r["question_id"]].append(r)
+    for r in data["layers"]:
+        layers[key(r)].append(r)
+    for part in by_q.values():
+        part.sort(key=lambda r: STYLES.index(r["variant_id"]))
+    for part in layers.values():
+        part.sort(key=lambda r: int(r["layer"]))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4), constrained_layout=True)
+    counts = Counter(g["correct_of_6"] for g in groups)
+    axes[0].bar(range(7), [counts[i] for i in range(7)], color=["#ae4a47"] + ["#d49d36"] * 5 + ["#23856a"])
+    axes[0].set(xlabel="Correct versions out of six", ylabel="Question groups", xticks=range(7), title=f"Paraphrase sensitivity: fixed {len(groups)}-question sample")
+    axes[1].bar(STYLES, [summary["study"]["per_variant_reviewed_correct"][s] for s in STYLES], color="#3973a5")
+    axes[1].tick_params(axis="x", rotation=30)
+    axes[1].set(ylabel=f"Correct answers / {len(groups)}", title="Reviewed answer correctness by prompt version", ylim=(0, len(groups)))
+    save(fig, out, "correctness_overview.png", 180)
+    def alias_available(qid):
+        return bool(layers[key(by_q[qid][0])][0]["best_single_token_alias_logprob"] != "")
+    candidates = sorted((g for g in groups if g["outcome"] == "mixed" and not g["source_flagged"]),
+                        key=lambda g: (-alias_available(g["question_id"]), abs(g["correct_of_6"] - 3), g["question_id"]))[:6]
+    fig, axes = plt.subplots(3, 2, figsize=(13, 11), constrained_layout=True)
+    for ax, g in zip(axes.flat, candidates):
+        qid = g["question_id"]
+        use_alias = alias_available(qid)
+        for r in by_q[qid]:
+            field = "best_single_token_alias_logprob" if use_alias else "canonical_first_token_logprob"
+            y = [float(l[field]) for l in layers[key(r)]]
+            ax.plot(range(1, 25), y, color="#23856a" if r["reviewed_correct"] else "#ae4a47", alpha=.75,
+                    linestyle="-" if r["variant_id"] == "original" else "--",
+                    label=r["variant_id"] + (" ✓" if r["reviewed_correct"] else " ×"))
+        for layer in range(4, 25, 4):
+            ax.axvline(layer, color="0.8", lw=.6, zorder=0)
+        ax.set(title=f"{qid} · {questions[qid]['answer']['value']} · {g['correct_of_6']}/6 correct",
+               xlabel="Layer (vertical lines: full attention)",
+               ylabel="Best single-token alias log P" if use_alias else "Canonical first-token log P (proxy)",
+               xticks=[1, 4, 8, 12, 16, 20, 24])
+        ax.legend(fontsize=7, ncol=2)
+    for ax in list(axes.flat)[len(candidates):]:
+        ax.axis("off")
+    fig.suptitle("Pre-answer logit-lens trajectories: green = correct output, red = incorrect\nDescriptive readouts; not causal localization", fontsize=14)
+    save(fig, out, "mixed_layer_trajectories.png", 180)
+
+
+def competing_plot(data, prompts, out):
+    cases = [("bb_6860", "Piano", "trumpet"), ("dpql_608", "Milton Friedman", "John Maynard Keynes"), ("jp_3598", "Lake Nicaragua", "Lake Titicaca")]
+    fig, axes = plt.subplots(3, 2, figsize=(14, 13), constrained_layout=True)
+    for i, (qid, good, bad) in enumerate(cases):
+        for j, variant in enumerate(["original", "formal"]):
+            ax = axes[i, j]
+            mode = "conditional" if qid == "jp_3598" else "prompt"
+            matches = [r for r in data["candidate_curves"] if r["question_id"] == qid and r["variant_id"] == variant and r["context_kind"] == mode]
+            if not matches:
+                ax.axis("off")
+                continue
+            r = matches[0]
+            for role, answer, color in [("correct", good, GREEN), ("wrong", bad, RED)]:
+                c = next(c for c in r["curves"] if c["role"] == role and c["surface"].strip() == answer)
+                ax.plot(range(1, 25), [np.exp(l["logprob"]) for l in c["layers"]], color=color, lw=2,
+                        label=f"{answer} → {c['token_text']!r}")
+            ax.set_yscale("log")
+            ax.set_ylim(1e-10, 1)
+            ax.set_xticks([1, 4, 8, 12, 16, 20, 24])
+            ax.set_xlabel("Layer")
+            ax.set_ylabel("Vocabulary probability (log scale)")
+            ax.set_title(textwrap.fill(prompts[qid + "__" + variant], 62), fontsize=9, pad=30)
+            ax.text(.5, 1.025, f"{variant} · output: {r['generated_text'].strip()}", ha="center", va="bottom", transform=ax.transAxes, fontsize=9, weight="bold")
+            ax.text(.03, .04, "Shared prefix: " + repr(r["shared_prefix"]), transform=ax.transAxes, fontsize=8, color="0.35")
+            ax.legend(loc="lower right", fontsize=8, framealpha=.95)
+            ax.grid(axis="y", alpha=.15)
+    fig.suptitle("Competing answer tokens across layers · original vs formal paraphrase\nGreen = correct candidate; red = wrong candidate · conditional token probabilities, not full-answer probabilities", fontsize=13)
+    save(fig, out, "comparison_overview.png", 180)
+
+
+def patch_plots(data, out):
+    records = sorted(data["patches"], key=lambda r: r["pair_id"])
+    if not records:
+        return
+    groups = defaultdict(list)
+    for r in records:
+        groups[r["question_id"]].append(r)
+    qids = sorted(groups)
+    matrix = {}
+    for c in DISPLAY:
+        hit = "top_is_wrong" if c in ["reverse", "unrelated_correct"] else "top_is_correct"
+        matrix[c] = np.array([[np.mean([s[hit] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] == l]) for l in range(1, 25)] for q in qids])
+    fig, axes = plt.subplots(2, 2, figsize=(16, 12), constrained_layout=True)
+    titles = {"repair": "Correct donor → incorrect target: correct token selected", "reverse": "Incorrect donor → correct target: wrong token selected",
+              "unrelated_wrong": "Unrelated donor → incorrect target: correct token selected", "unrelated_correct": "Unrelated donor → correct target: wrong token selected"}
+    for ax, c in zip(axes.flat, matrix):
+        im = ax.imshow(matrix[c], aspect="auto", vmin=0, vmax=1, cmap="viridis", interpolation="nearest")
+        ax.set(yticks=range(len(qids)), yticklabels=[f"{q} ({len(groups[q])} pairs)" for q in qids],
+               xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24], xlabel="Patched layer", title=titles[c])
+        ax.axvline(22.5, color="white", ls="--", lw=1.5)
+    fig.colorbar(im, ax=axes.ravel().tolist(), label="Fraction of pairs selecting target token", shrink=.65)
+    fig.suptitle(f"Causal residual patching · {len(records)} pairs / {len(qids)} questions\nLayer 24 copies donor readout; interpret layers 1–23", fontsize=15)
+    save(fig, out, "patching_heatmaps.png", 170)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), constrained_layout=True)
+    for ax, conds, title in [(axes[0], ["repair", "unrelated_wrong"], "Repair: correct token selected"), (axes[1], ["reverse", "unrelated_correct"], "Reverse: wrong token selected")]:
+        for c, color, ls in zip(conds, [GREEN if conds[0] == "repair" else "#b2182b", "#777"], ["-", "--"]):
+            ax.plot(range(1, 25), matrix[c].mean(axis=0), color=color, ls=ls, lw=2, label=DISPLAY[c])
+        ax.axvspan(23.5, 24.5, color="0.9")
+        ax.set(title=title, xlabel="Patched layer", ylabel="Mean within-question fraction", ylim=(-.02, 1.02), xticks=[1, 4, 8, 12, 16, 20, 23, 24])
+        ax.legend()
+        ax.grid(alpha=.15)
+    fig.suptitle("Question-balanced rates · shaded endpoint is direct donor-readout replacement")
+    save(fig, out, "aggregate_rates.png", 180)
+    piano = [r for r in records if r["question_id"] == "bb_6860"]
+    if piano:
+        fig, axes = plt.subplots(2, 2, figsize=(14, 7), constrained_layout=True)
+        for ax, c in zip(axes.flat, DISPLAY):
+            values = []
+            for r in piano:
+                part = sorted((s for s in r["sweeps"] if s["condition"] == c), key=lambda s: s["layer"])
+                values.append([1 if s["continuation"]["correct_piano_answer"] else -1 if s["continuation"]["wrong_trumpet_answer"] else 0 for s in part])
+            ax.imshow(values, aspect="auto", vmin=-1, vmax=1, cmap="RdYlGn", interpolation="nearest")
+            ax.axvline(22.5, color="black", ls="--", lw=1)
+            ax.set(title=DISPLAY[c], yticks=range(len(piano)), yticklabels=[r["wrong_variant"] for r in piano], xlabel="Patched layer",
+                   xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24])
+        fig.suptitle("Piano/trumpet: complete greedy continuations after a one-time patch\nGreen = Piano; red = trumpet; yellow = other answer · row labels identify each incorrect paraphrase")
+        save(fig, out, "piano_full_answers.png", 180)
+    means = data["adjacent_question_means"]
+    aggregate = {c: [float(np.mean([r["mean_margin_jump"] for r in means if r["condition"] == c and r["layer"] == l])) for l in range(2, 24)] for c in DISPLAY}
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)
+    for ax, c, control, title in [(axes[0], "repair", "unrelated_wrong", "Repair: does the next patch site help more?"), (axes[1], "reverse", "unrelated_correct", "Reverse: does the next patch site hurt more?")]:
+        # Preserve the original adjacent-step figure's framed axes.
+        ax.spines["top"].set_visible(True)
+        ax.spines["right"].set_visible(True)
+        values = aggregate[c]
+        ax.bar(range(2, 24), values, color=[GREEN if v >= 0 else "#bd3344" for v in values], alpha=.85, label="Same-question patch")
+        ax.plot(range(2, 24), aggregate[control], color="#555", ls="--", lw=1.3, marker=".", label="Different-question patch")
+        j = int(np.argmax(np.abs(values)))
+        ax.scatter([j + 2], [values[j]], s=140, marker="*", color="#e1a112", edgecolor="black", zorder=4)
+        ax.set(title=title + f"\nLargest step: {j+1} → {j+2} ({values[j]:+.3f})", xlabel="Patch moved from layer L−1 to layer L",
+               ylabel="Change in final correct-minus-wrong score", xticks=[2, 4, 8, 12, 16, 20, 23])
+        ax.axhline(0, color="black", lw=.7)
+        ax.grid(axis="y", alpha=.15)
+        ax.legend(fontsize=8)
+    fig.suptitle("Where does the patching effect change most?\nGreen = shift toward correct; red = shift toward wrong · each question has equal weight", fontsize=13)
+    fig.supxlabel("Each bar compares TWO separate patched runs. It is not the logit-lens change inside one forward pass. Layer 24 is excluded.", fontsize=9)
+    save(fig, out, "adjacent_layer_jumps.png", 180)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--input", required=True)
+    p.add_argument("--out", required=True)
+    args = p.parse_args()
+    source, out = Path(args.input).resolve(), output_dir(args.out)
+    manifest = read_json(source / "analysis_manifest.json")
+    require(sha(source / "summary.json") == manifest["summary_sha256"] and sha(source / "plot_data.json") == manifest["plot_data_sha256"], "Analysis changed; rerun summarize.py.")
+    data, summary = read_json(source / "plot_data.json"), read_json(source / "summary.json")
+    from common import frozen_inputs
+    questions, prompt_rows = frozen_inputs()
+    prompts = {key(r): r["question"] for r in prompt_rows}
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+    study_plots(data, summary, questions, out)
+    competing_plot(data, prompts, out)
+    patch_plots(data, out)
+    print(f"Saved PNG plots to {out}")
+
+
+if __name__ == "__main__":
+    main()
