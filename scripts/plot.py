@@ -221,6 +221,89 @@ def adjacent_plots(data, prompts, out):
         save(fig, out / "questions", q + "_adjacent.png", 170)
 
 
+def selective_plots(data, out):
+    records = data.get("selective") or []
+    if not records:
+        return
+    curves = data.get("selective_k_curves") or []
+    minima = data.get("selective_min_k") or []
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), constrained_layout=True)
+    styles = {"top_diff": ("-", GREEN), "bottom_diff": (":", "#8a4b08"), "random": ("--", "#777")}
+    for ax, condition, title in [(axes[0], "repair", "Repair: correct token selected"),
+                                 (axes[1], "reverse", "Reverse: wrong token selected")]:
+        for kind, (ls, color) in styles.items():
+            part = sorted((r for r in curves if r["condition"] == condition and r["channel_set"] == kind), key=lambda r: r["k"])
+            if not part:
+                continue
+            ax.plot([r["k"] for r in part], [r["question_balanced_target_rate"] for r in part],
+                    color=color, ls=ls, lw=2, marker="o", label=kind.replace("_", " "))
+        ax.set(title=title, xlabel="Channels copied from donor (k)", ylabel="Question-balanced fraction",
+               ylim=(-.02, 1.02), xscale="log")
+        ax.grid(alpha=.15)
+        ax.legend(fontsize=8)
+    fig.suptitle("Selective residual patching · copying k of 1,024 channels at peak layers\n"
+                 "top |donor−target| vs least-different vs random coordinates")
+    save(fig, out, "k_target_rates.png", 180)
+
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), constrained_layout=True)
+    for ax, condition, title in [(axes[0], "repair", "Repair recovery of whole-layer Δmargin"),
+                                 (axes[1], "reverse", "Reverse recovery of whole-layer Δmargin")]:
+        for kind, (ls, color) in styles.items():
+            part = sorted((r for r in curves if r["condition"] == condition and r["channel_set"] == kind), key=lambda r: r["k"])
+            part = [r for r in part if r["mean_recovery_fraction"] is not None]
+            if not part:
+                continue
+            ax.plot([r["k"] for r in part], [r["mean_recovery_fraction"] for r in part],
+                    color=color, ls=ls, lw=2, marker="o", label=kind.replace("_", " "))
+        ax.axhline(1, color="0.6", lw=.8)
+        ax.set(title=title, xlabel="Channels copied from donor (k)", ylabel="Mean Δmargin(k) / Δmargin(all)",
+               xscale="log")
+        ax.grid(alpha=.15)
+        ax.legend(fontsize=8)
+    fig.suptitle("How much of the full-layer effect is in the largest residual differences?")
+    save(fig, out, "k_recovery.png", 180)
+
+    if minima:
+        fig, ax = plt.subplots(figsize=(8.5, 4.6), constrained_layout=True)
+        repaired = [m["min_k_top_diff"] for m in minima if m["condition"] == "repair" and m["min_k_top_diff"] is not None]
+        random_k = [m["min_k_random"] for m in minima if m["condition"] == "repair" and m["min_k_random"] is not None]
+        bins = sorted({1, 8, 32, 128, 512, 1024} | set(repaired) | set(random_k))
+        if repaired:
+            ax.hist(repaired, bins=[0.5] + [b + 0.5 for b in bins], color=GREEN, alpha=.75, label="top |diff|")
+        if random_k:
+            ax.hist(random_k, bins=[0.5] + [b + 0.5 for b in bins], color="#777", alpha=.45, label="random")
+        ax.set(xlabel="Smallest k that flips the target token", ylabel="Pairs", xscale="log",
+               title="Smallest sufficient channel set (repair, peak layers)")
+        ax.legend()
+        save(fig, out, "min_k_to_flip.png", 180)
+
+    counts = Counter()
+    for r in records:
+        for row in r.get("rankings") or []:
+            if row["condition"] != "repair":
+                continue
+            for channel in row.get("top16") or []:
+                counts[channel] += 1
+    if counts:
+        top = counts.most_common(24)
+        fig, ax = plt.subplots(figsize=(10, 4.4), constrained_layout=True)
+        ax.bar([str(i) for i, _ in top], [n for _, n in top], color="#3973a5")
+        ax.set(xlabel="Residual channel index", ylabel="Times in top-16 |donor−target| (repair)",
+               title="Are the same hidden coordinates informative across pairs?")
+        ax.tick_params(axis="x", rotation=60)
+        save(fig, out, "shared_top_channels.png", 180)
+
+    scans = [s for r in records for s in r.get("single_channel") or [] if s["condition"] == "repair"]
+    if scans:
+        fig, ax = plt.subplots(figsize=(7.2, 5.2), constrained_layout=True)
+        ax.scatter([s["abs_diff"] for s in scans], [s["delta_margin"] for s in scans], s=18, alpha=.45, c=GREEN)
+        ax.axhline(0, color="black", lw=.7)
+        ax.set(xlabel="|donor − target| on this channel", ylabel="Δmargin after patching only this channel",
+               title="Single-channel repair patches (top-N scan)")
+        ax.grid(alpha=.15)
+        save(fig, out, "single_channel_scan.png", 180)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", required=True)
@@ -238,6 +321,7 @@ def main():
     competing_plot(data, prompts, out / "logit_lens")
     patch_plots(data, out / "patching")
     adjacent_plots(data, prompts, out / "adjacent_layers")
+    selective_plots(data, out / "selective")
     print(f"Saved PNG plots to {out}")
 
 

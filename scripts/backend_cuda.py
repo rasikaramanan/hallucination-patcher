@@ -103,6 +103,16 @@ class Backend:
                 dtypes.update(str(v.dtype) for v in values if isinstance(v, torch.Tensor))
         return {"cache": cache, "token": token, "states": states, "logits": logits, "cache_dtypes": sorted(dtypes)}
 
+    def mix_residual(self, target, donor, indices):
+        if not indices:
+            return target.clone()
+        if len(indices) == 1024:
+            return donor.clone()
+        out = target.clone()
+        idx = torch.tensor(indices, device=out.device, dtype=torch.long)
+        out[0, 0, idx] = donor[0, 0, idx]
+        return out
+
     def full_patch(self, base, state, layer):
         z, cache, _ = self._step(base["token"], copy.deepcopy(base["cache"]), patch=(layer, state))
         return z, cache

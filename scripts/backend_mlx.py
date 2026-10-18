@@ -67,6 +67,16 @@ class Backend:
         cache_dtypes = sorted({str(v.dtype) for _, v in tree_flatten([c.state for c in current]) if hasattr(v, "dtype")})
         return {"cache": cache, "token": token, "states": states, "logits": logits, "cache_dtypes": cache_dtypes}
 
+    def mix_residual(self, target, donor, indices):
+        if not indices:
+            return target
+        if len(indices) == 1024:
+            return donor
+        t = np.array(target.astype(mx.float32))
+        d = np.array(donor.astype(mx.float32))
+        t[0, 0, np.asarray(indices, dtype=np.int64)] = d[0, 0, np.asarray(indices, dtype=np.int64)]
+        return mx.array(t).astype(mx.bfloat16)
+
     def suffix(self, base, state, layer):
         cache = copy.deepcopy(base["cache"])
         h = state

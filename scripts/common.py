@@ -15,6 +15,9 @@ TEMPLATE_HASH = "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d8
 SYSTEM = "Answer the trivia question with only the short answer. Do not explain."
 STYLES = ["original", "lexical", "syntactic", "formal", "conversational", "reordered"]
 CONDITIONS = ["repair", "reverse", "noop_wrong", "noop_correct", "unrelated_wrong", "unrelated_correct"]
+HIDDEN_SIZE = 1024
+SELECTIVE_SETS = ["top_diff", "bottom_diff", "random"]
+SELECTIVE_KS = [1, 8, 32, 128, 512, 1024]
 
 
 def require(condition, message):

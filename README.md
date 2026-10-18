@@ -40,6 +40,8 @@ plots/
 
 The adjacent-layer folder contains the complete set of 17 adjacent-layer figures from the causal patching study: the question-balanced aggregate chart, the 15-question heatmap, and 15 individual question charts. The heatmap shows signed mean changes in the final correct-minus-wrong margin, with a star marking each question's largest absolute change. Individual question charts show repair and reverse changes using relevant donors; unrelated-control values remain available in the adjacent-step tables. All these figures omit the direct-readout endpoint at layer 24. New model runs generate one individual adjacent chart per eligible patched question.
 
+After a selective-patching run, `summarize.py` / `plot.py` also write `plots/selective/`: k-curves for target-token rate and margin recovery, the smallest k that flips the token, repeated top-|diff| channels, and an optional single-channel scatter.
+
 ## Dataset and provenance
 
 The source is [TriviaQA](https://github.com/mandarjoshi90/triviaqa), distributed as [`mandarjoshi/trivia_qa`](https://huggingface.co/datasets/mandarjoshi/trivia_qa), configuration `unfiltered.nocontext`, validation split, revision `0f7faf33a3908546c6fd5b73a660e0f8ff173c2f`.
@@ -146,6 +148,13 @@ uv run --no-sync python scripts/patch.py \
 uv run --no-sync python scripts/patch.py \
   --backend "$QA_BACKEND" --model models/qwen3.5-0.8b --run runs/new
 
+uv run --no-sync python scripts/selective_patch.py \
+  --backend "$QA_BACKEND" --model models/qwen3.5-0.8b \
+  --run runs/new --limit-pairs 1
+
+uv run --no-sync python scripts/selective_patch.py \
+  --backend "$QA_BACKEND" --model models/qwen3.5-0.8b --run runs/new
+
 uv run --no-sync python scripts/summarize.py \
   --input runs/new --out runs/new/analysis
 uv run --no-sync python scripts/plot.py \
@@ -153,6 +162,14 @@ uv run --no-sync python scripts/plot.py \
 ```
 
 The one-pair command is a small intervention check; the next command resumes the full selection. Changed responses and correctness can change which questions are mixed, the candidate phrases, eligible correct/incorrect pairs, and unrelated donors. A smoke subset may have no eligible unrelated donor; use the full evaluation for the controlled patching study. Unsupported comparisons with no non-EOS divergent token are excluded with a reason.
+
+Selective patching reuses the same pairs, but copies only `k` of the 1,024 residual channels. The k-grid runs repair, reverse, and the two unrelated controls; empty and full mixes are checked separately as numerical safeguards. Because `run_manifest.json` hashes every file in `scripts/`, start a new run directory for model commands after this code change. By default it patches the layers where whole-layer repair/reverse already moved the correct-token probability or margin the most (layers 1–23 only). Nested `top_diff`, `bottom_diff`, and seeded `random` subsets at `k ∈ {1,8,32,128,512,1024}` ask whether those effects live in a few coordinates. `k=1024` must match the stored whole-layer result; an empty mix must leave logits unchanged. Optional `--layers 15,23` overrides peak selection, and `--scan-top 16` also patches each of the 16 largest-|diff| channels alone.
+
+```bash
+uv run --no-sync python scripts/selective_patch.py \
+  --backend "$QA_BACKEND" --model models/qwen3.5-0.8b \
+  --run runs/new --layers 15,23 --ks 1,8,32,128,512,1024 --scan-top 16
+```
 
 ## What the measurements mean
 
@@ -179,6 +196,8 @@ The primary score is the final correct-token logit minus wrong-token logit. A la
 
 **Adjacent-layer changes.** For each fixed pair and condition, subtract the final margin after patching at layer L−1 from the final margin after patching at L. Then average within each question and equally across questions. These compare separate interventions; they are not natural layerwise contributions in an ordinary forward pass. Export 23→24 but rank only 1→2 through 22→23.
 
+**Selective channel patching.** After a whole-layer run, take the same last-token residual and replace only `k` hidden coordinates. Rank coordinates by `|h_donor − h_target|` at that site. `top_diff` copies the largest differences, `bottom_diff` the smallest, and `random` a nested seeded subset. The score is still the final correct-minus-wrong margin. Recovery is `Δmargin(k) / Δmargin(1024)` when the full-layer effect is nonzero. Finding that a small `top_diff` k matches the whole-layer flip, while the same k of random or bottom channels does not, is evidence that the paraphrase decision is concentrated in a residual subspace. Shared top-channel indices across pairs would be a further localization clue; they are not identified neurons or weights. Single-channel scans estimate isolated causal effects and need not sum to the k-channel effect.
+
 ## Reference findings and limits
 
 Strict exact matching gives **69/600** correct responses; assistant-reviewed scoring gives **82/600**. Reviewed groups comprise 18 mixed, 6 always correct, and 76 always incorrect. Ten groups have source/reference flags. Among unflagged groups there are 17 mixed, 5 always correct, and 68 always incorrect. Accepting “Boyle's Law” as identifying Robert Boyle is a documented scoring sensitivity.
@@ -198,8 +217,9 @@ Pairs share questions and variants; searching across layers is descriptive rathe
 - `scored_responses.jsonl`, review JSONL, and `question_groups.json`: separate scores and reviewed grouping.
 - `candidate_spec.json`, `candidate_curves.jsonl`, and exclusions: prompt and conditional probes.
 - `pair_selection.json`, `patch_records/`, and `patches.jsonl`: selected donors, full intervention grid, numerical safeguards, and continuations.
-- `analysis/`: summary JSON, response and pair tables, adjacent-step tables, and numerical plot inputs.
-- `plots/`: PNGs organized into `overview/`, `logit_lens/`, `patching/`, and `adjacent_layers/`; individual adjacent charts are under `adjacent_layers/questions/`. No HTML is produced.
+- `selective_manifest.json`, `selective_records/`, and `selective_patches.jsonl`: channel rankings, k-subset interventions, and optional single-channel scans.
+- `analysis/`: summary JSON, response and pair tables, adjacent-step tables, selective k-curves when present, and numerical plot inputs.
+- `plots/`: PNGs organized into `overview/`, `logit_lens/`, `patching/`, `adjacent_layers/`, and `selective/`; individual adjacent charts are under `adjacent_layers/questions/`. No HTML is produced.
 
 Local run manifests record backend, hardware/runtime provenance, package versions, dtypes, checkpoint revision, seeds, prompt IDs, and input/code hashes. They remain in ignored `runs/`. Resume requires matching configuration; choose a new run directory after changing the implementation or inputs. Reference manifests contain scientific settings and artifact hashes without machine specifications or execution logs.
 

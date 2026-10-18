@@ -131,6 +131,66 @@ def patch_summary(records, selection):
     return summary, pair_rows, flat, rates
 
 
+def selective_summary(records):
+    flat, curves, minima = [], [], []
+    groups = defaultdict(list)
+    for r in records:
+        groups[r["question_id"]].append(r)
+        for s in r["sweeps"]:
+            flat.append({"pair_id": r["pair_id"], "question_id": r["question_id"],
+                         **{k: v for k, v in s.items() if k != "channels"}})
+    if not flat:
+        return {"n_pairs": 0}, flat, curves, minima
+    ks = sorted({s["k"] for s in flat})
+    sets = sorted({s["channel_set"] for s in flat})
+    conditions = sorted({s["condition"] for s in flat})
+    summary = {"n_pairs": len(records), "n_question_groups": len(groups), "ks": ks, "sets": sets,
+               "conditions": conditions, "n_interventions": len(flat),
+               "n_single_channel": sum(len(r.get("single_channel") or []) for r in records)}
+    rates = {}
+    for condition in conditions:
+        hit = "top_is_wrong" if condition in ["reverse", "unrelated_correct"] else "top_is_correct"
+        rates[condition] = {}
+        for kind in sets:
+            series = []
+            for k in ks:
+                qmeans = []
+                for q in sorted(groups):
+                    vals = [s[hit] for r in groups[q] for s in r["sweeps"]
+                            if s["condition"] == condition and s["channel_set"] == kind and s["k"] == k]
+                    if vals:
+                        qmeans.append(np.mean(vals))
+                recoveries = [s["recovery_fraction"] for s in flat
+                              if s["condition"] == condition and s["channel_set"] == kind and s["k"] == k
+                              and s["recovery_fraction"] is not None]
+                mean_hit = float(np.mean(qmeans)) if qmeans else None
+                mean_recovery = float(np.mean(recoveries)) if recoveries else None
+                series.append({"k": k, "question_balanced_target_rate": mean_hit,
+                               "mean_recovery_fraction": mean_recovery, "n_recovery": len(recoveries)})
+                curves.append({"condition": condition, "channel_set": kind, **series[-1]})
+            rates[condition][kind] = series
+    summary["k_curves"] = rates
+    for r in records:
+        for condition, hit in [("repair", "top_is_correct"), ("reverse", "top_is_wrong")]:
+            part = [s for s in r["sweeps"] if s["condition"] == condition and s["channel_set"] == "top_diff"]
+            if not part:
+                continue
+            flips = [s["k"] for s in sorted(part, key=lambda s: s["k"]) if s[hit]]
+            random_flips = [s["k"] for s in sorted(r["sweeps"], key=lambda s: s["k"])
+                            if s["condition"] == condition and s["channel_set"] == "random" and s[hit]]
+            minima.append({"pair_id": r["pair_id"], "question_id": r["question_id"], "condition": condition,
+                           "layers": sorted({s["layer"] for s in part}),
+                           "min_k_top_diff": min(flips) if flips else None,
+                           "min_k_random": min(random_flips) if random_flips else None})
+    repaired = [m for m in minima if m["condition"] == "repair"]
+    summary["pairs_repaired_by_some_top_k"] = sum(m["min_k_top_diff"] is not None for m in repaired)
+    summary["pairs_repaired_by_some_random_k"] = sum(m["min_k_random"] is not None for m in repaired)
+    comparable = [m for m in repaired if m["min_k_top_diff"] is not None and m["min_k_random"] is not None]
+    summary["pairs_where_top_diff_needs_fewer_channels_than_random"] = sum(
+        m["min_k_top_diff"] < m["min_k_random"] for m in comparable)
+    return summary, flat, curves, minima
+
+
 def compare_expected(actual, expected, path=""):
     # Numerical sanity check for the committed reference, not a test framework.
     for k, value in actual.items():
@@ -187,8 +247,12 @@ def main():
     patching, pairs, flat, rates = patch_summary(patches, selection)
     jumps, rankings, pair_peaks, adjacent, means = adjacent_changes(patches)
     summary = {"study": study, "patching": patching, "adjacent": adjacent}
+    selective = read_jsonl(source / "selective_patches.jsonl") if (source / "selective_patches.jsonl").exists() else []
+    sel_summary, sel_flat, sel_curves, sel_minima = selective_summary(selective) if selective else ({}, [], [], [])
+    if selective:
+        summary["selective"] = sel_summary
     if source == ROOT / "reference":
-        compare_expected(summary, read_json(source / "expected_summary.json"))
+        compare_expected({k: v for k, v in summary.items() if k != "selective"}, read_json(source / "expected_summary.json"))
     write_json(out / "summary.json", summary)
     write_csv(out / "answers.csv", [{"question_id": r["question_id"], "variant_id": r["variant_id"], "generated_text": r["generated_text"],
                "strict_exact_match": r["strict_exact_match"], "clean_exact_match": r["clean_exact_match"],
@@ -201,10 +265,15 @@ def main():
     write_csv(out / "largest_layer_jumps.csv", rankings)
     write_csv(out / "pair_largest_layer_jumps.csv", pair_peaks)
     write_csv(out / "adjacent_question_means.csv", means)
+    if selective:
+        write_csv(out / "selective_results.csv", sel_flat)
+        write_csv(out / "selective_k_curves.csv", sel_curves)
+        write_csv(out / "selective_min_k.csv", sel_minima)
     # Self-contained plot inputs; original numerical measurements remain in source.
     write_json(out / "plot_data.json", {"responses": rows, "layers": layers, "groups": groups,
                "candidate_curves": read_jsonl(source / "candidate_curves.jsonl"), "patches": patches,
-               "question_layer_rates": rates, "adjacent_question_means": means})
+               "question_layer_rates": rates, "adjacent_question_means": means,
+               "selective": selective, "selective_k_curves": sel_curves, "selective_min_k": sel_minima})
     write_json(out / "analysis_manifest.json", {"input_sha256": {f.name: sha(f) for f in sorted(source.iterdir()) if f.is_file()},
                "summary_sha256": sha(out / "summary.json"), "plot_data_sha256": sha(out / "plot_data.json")})
     print(f"Saved numerical results to {out}; {len(rows)} prompts, {len(patches)} pairs.")
