@@ -2,7 +2,7 @@
 
 How can five paraphrases of the same trivia question produce different answers, and how does transferring a residual activation between those runs change the decision?
 
-This study evaluates Qwen3.5-0.8B on 100 fixed TriviaQA question groups: the original question and five frozen paraphrases per group, for 600 prompts. It combines ordinary answer scoring, standard logit lens across all 24 blocks, correct/wrong candidate-token comparisons, and controlled activation patching. The released dataset is the starting input. No paraphrase-generation service or workflow is needed.
+This study evaluates Qwen3.5-0.8B on 100 fixed TriviaQA question groups: the original question and five frozen paraphrases per group, for 600 prompts. It combines ordinary answer scoring, standard logit lens across all 24 blocks, correct/wrong candidate-token comparisons, and controlled activation patching. A later stage copies only a subset of residual channels, to test whether a small part of a layer is enough to change the answer. The released dataset is the starting input. No paraphrase-generation service or workflow is needed.
 
 ## Quick start: reproduce the reference figures
 
@@ -31,16 +31,22 @@ plots/
 │   ├── patching_heatmaps.png
 │   ├── aggregate_rates.png
 │   └── piano_full_answers.png
-└── adjacent_layers/
-    ├── adjacent_layer_jumps.png
-    ├── adjacent_layer_heatmap.png
-    └── questions/
-        └── <question_id>_adjacent.png
+├── adjacent_layers/
+│   ├── adjacent_layer_jumps.png
+│   ├── adjacent_layer_heatmap.png
+│   └── questions/
+│       └── <question_id>_adjacent.png
+└── selective/          # only after a selective-patching model run
+    ├── k_target_rates.png
+    ├── k_recovery.png
+    ├── min_k_to_flip.png
+    ├── shared_top_channels.png
+    └── single_channel_scan.png
 ```
 
 The adjacent-layer folder contains the complete set of 17 adjacent-layer figures from the causal patching study: the question-balanced aggregate chart, the 15-question heatmap, and 15 individual question charts. The heatmap shows signed mean changes in the final correct-minus-wrong margin, with a star marking each question's largest absolute change. Individual question charts show repair and reverse changes using relevant donors; unrelated-control values remain available in the adjacent-step tables. All these figures omit the direct-readout endpoint at layer 24. New model runs generate one individual adjacent chart per eligible patched question.
 
-After a selective-patching run, `summarize.py` / `plot.py` also write `plots/selective/`: k-curves for target-token rate and margin recovery, the smallest k that flips the token, repeated top-|diff| channels, and an optional single-channel scatter.
+The CPU-only commands above do not produce `plots/selective/`. Those figures need a model run through `scripts/selective_patch.py` (see below).
 
 ## Dataset and provenance
 
@@ -163,13 +169,121 @@ uv run --no-sync python scripts/plot.py \
 
 The one-pair command is a small intervention check; the next command resumes the full selection. Changed responses and correctness can change which questions are mixed, the candidate phrases, eligible correct/incorrect pairs, and unrelated donors. A smoke subset may have no eligible unrelated donor; use the full evaluation for the controlled patching study. Unsupported comparisons with no non-EOS divergent token are excluded with a reason.
 
-Selective patching reuses the same pairs, but copies only `k` of the 1,024 residual channels. The k-grid runs repair, reverse, and the two unrelated controls; empty and full mixes are checked separately as numerical safeguards. Because `run_manifest.json` hashes every file in `scripts/`, start a new run directory for model commands after this code change. By default it patches the layers where whole-layer repair/reverse already moved the correct-token probability or margin the most (layers 1–23 only). Nested `top_diff`, `bottom_diff`, and seeded `random` subsets at `k ∈ {1,8,32,128,512,1024}` ask whether those effects live in a few coordinates. `k=1024` must match the stored whole-layer result; an empty mix must leave logits unchanged. Optional `--layers 15,23` overrides peak selection, and `--scan-top 16` also patches each of the 16 largest-|diff| channels alone.
+Selective patching is documented in the next section. It must run after whole-layer `patch.py` on the same run directory.
+
+## What changed: copying part of a layer instead of the whole layer
+
+The original pipeline asks: *if we copy the entire residual vector from a correct paraphrase into a wrong one, at which transformer layer does the next-token decision move?* That is whole-layer patching: all **1,024** hidden numbers at one site.
+
+The new stage asks a smaller question: *do we need all 1,024 numbers, or is a subset enough?* Same pairs, same last prompt token, same peak layers — but only `k` channels are copied.
+
+### How the new pipeline works
+
+Nothing about scoring or whole-layer patching changed in spirit. Selective patching is an extra step after a completed `patch.py` run.
+
+1. **Download the pinned model once** (about 1.6 GB of unquantized weights, plus tokenizer files). Use `scripts/download_model.py`; it checks the Hugging Face revision `2fc06364715b967f1860aea9cf38778875588b17`.
+2. **`infer.py`** greedily answers each prompt and stores last-token residuals.
+3. **`score.py`** marks answers correct or wrong. If the generated text matches `annotations/correctness.jsonl`, those judgments are reused. New text must be reviewed by hand.
+4. **`analyze_layers.py`** compares correct vs wrong answer tokens layer by layer (logit lens).
+5. **`patch.py`** copies the **full** 1,024-d residual from a donor run into a target run, one layer at a time. This is still required: selective patching uses it to pick peak layers and to check that copying all 1,024 channels matches the old result.
+6. **`selective_patch.py`** copies only `k` channels at those peak layers (layers 1–23). It ranks channels by how different the two runs are, then tries three ways of choosing which `k` to copy.
+7. **`summarize.py`** and **`plot.py`** turn the JSONL into tables and `plots/selective/`.
+
+The copy always happens in one place: the **last token of the prompt** (the vector used to pick the first answer token), at a **layer that already moved the score** in whole-layer patching. Earlier words in the question are not patched. Layer 24 is still only a “paste the donor’s final readout” check and is not chosen as a peak layer.
+
+New code:
+
+| Piece | Role |
+| --- | --- |
+| `scripts/selective_patch.py` | Channel ranking, k-grid, optional single-channel scan |
+| `Backend.mix_residual` in `backend_mlx.py` / `backend_cuda.py` | Copy selected hidden coordinates in BF16 |
+| `summarize.py` / `plot.py` | Selective tables and PNGs when `selective_patches.jsonl` exists |
+
+`run_manifest.json` hashes every file in `scripts/`. After editing those files, start a **new** directory under `runs/` rather than resuming an old one.
+
+### Environment
+
+Same as the rest of the model pipeline. From the repository root, with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12:
 
 ```bash
+# Apple Silicon
+uv sync --locked --extra mlx
+export QA_BACKEND=mlx
+
+# or NVIDIA Linux with CUDA 13 / BF16
+uv sync --locked --extra cuda
+export QA_BACKEND=cuda
+
+uv run --no-sync python scripts/download_model.py --out models/qwen3.5-0.8b
+```
+
+Need: the `mlx` or `cuda` extra (not just CPU `uv sync --locked`), Hugging Face access for the first download, and roughly 8 GB unified memory or GPU VRAM plus 10 GB disk. No extra packages beyond the lockfile. The model is not in git; `models/` is ignored.
+
+CPU-only `summarize.py` / `plot.py` on `reference/` still work without the checkpoint. They will not emit selective figures unless `selective_patches.jsonl` is present.
+
+### Reproduce the 4-question selective run
+
+The numbers in the results section below come from `runs/qwen_selective`: four mixed questions plus three always-correct donor questions (42 prompts, 27 pairs). Unrelated-control donors need at least one always-correct other question in the same run.
+
+```bash
+uv run --no-sync python scripts/infer.py \
+  --backend "$QA_BACKEND" --model models/qwen3.5-0.8b \
+  --question-ids bb_6860,jp_3598,dpql_608,sfq_2764,dpql_2636,jp_1808,qw_93 \
+  --out runs/qwen_selective
+
+uv run --no-sync python scripts/score.py --run runs/qwen_selective
+uv run --no-sync python scripts/analyze_layers.py \
+  --backend "$QA_BACKEND" --model models/qwen3.5-0.8b --run runs/qwen_selective
+uv run --no-sync python scripts/patch.py \
+  --backend "$QA_BACKEND" --model models/qwen3.5-0.8b --run runs/qwen_selective
 uv run --no-sync python scripts/selective_patch.py \
   --backend "$QA_BACKEND" --model models/qwen3.5-0.8b \
-  --run runs/new --layers 15,23 --ks 1,8,32,128,512,1024 --scan-top 16
+  --run runs/qwen_selective --scan-top 16
+uv run --no-sync python scripts/summarize.py \
+  --input runs/qwen_selective --out runs/qwen_selective/analysis
+uv run --no-sync python scripts/plot.py \
+  --input runs/qwen_selective/analysis --out runs/qwen_selective/plots
 ```
+
+`--scan-top 16` also patches each of the 16 largest-difference channels **alone**. Optional `--layers 15,23` overrides peak-layer choice; `--ks` and `--sets` change the grid. Copying no channels must leave logits unchanged; `k=1024` must match the stored whole-layer patch.
+
+## Selective-patching results (read this first)
+
+These results are a **4-question slice**, not the full 100-question / 91-pair study. The four mixed items are Piano (`bb_6860`), Friedman (`dpql_608`), Lake Nicaragua (`jp_3598`), and Maxilla (`sfq_2764`). Together they give **27** correct/wrong paraphrase pairs. The pattern is clear on these items; other questions could need a different layer or a different `k`.
+
+**k** is how many of the 1,024 residual numbers we copy from the correct run into the wrong run (`k = 1, 8, 32, 128, 512, 1024`). `k = 1024` is the original whole-layer patch.
+
+For each pair we sort channels by **|donor − target|**: how different the correct run (**donor**) and the wrong run (**target**) are on that one coordinate. Absolute value means +3 and −3 count as equally large.
+
+- **top_diff** — copy the k coordinates with the biggest differences.
+- **bottom_diff** — copy the k coordinates where the two runs already look almost the same.
+- **random** — copy k coordinates from a fixed shuffle (control).
+
+If top_diff works and random/bottom do not at the same k, the ranking found a useful subset. If all three look the same, picking “the channels that differ” did not matter.
+
+Repair means: start from a **wrong** paraphrase, copy channels from a **correct** paraphrase of the same question, then see whether the **correct next token** becomes the model’s top choice. That is a token decision (Piano vs trumpet), not a claim that the finished string is a fully correct answer.
+
+| k copied | top_diff token flip | random | bottom_diff |
+| ---: | ---: | ---: | ---: |
+| 1 | ~3% | ~3% | 0% |
+| 8 | ~9% | ~3% | ~1% |
+| 32 | ~17% | ~2% | ~2% |
+| 128 | ~45% | ~6% | 0% |
+| 512 | ~78% | ~38% | ~2% |
+| 1024 (whole layer) | ~90% | ~90% | ~90% |
+
+**k = 512, 78% does not mean “78% of full answers became correct.”** It means: after copying the 512 largest-difference channels at the peak layers, the correct **next token** was the greedy winner on about 78% of those interventions (each question weighted equally). Copying the full layer at the same sites was about 90%. Random 512 was only ~38%; bottom 512 did almost nothing.
+
+**Margin** is (logit of the correct token) − (logit of the wrong token). **Δmargin** is how much that gap moves after a patch. **Recovery** is Δmargin(k) / Δmargin(full layer):
+
+- k=128 top_diff recovers ~**67%** of the whole-layer score movement.
+- k=512 top_diff recovers ~**96%**.
+
+The correct token can get much closer without becoming #1, so recovery can be high even when the flip rate is not. Copying a **single** high-difference channel almost never produces a large fix.
+
+**Takeaway:** the paraphrase decision is not one magic neuron, and it is not uniformly smeared across all 1,024 channels either. On this slice, ranking by |donor − target| finds a **moderately large** useful subset (on the order of 100–500 coordinates, about 10–50% of the residual). You still need many of those top channels together.
+
+Figures: `runs/qwen_selective/plots/selective/`.
 
 ## What the measurements mean
 
@@ -196,7 +310,7 @@ The primary score is the final correct-token logit minus wrong-token logit. A la
 
 **Adjacent-layer changes.** For each fixed pair and condition, subtract the final margin after patching at layer L−1 from the final margin after patching at L. Then average within each question and equally across questions. These compare separate interventions; they are not natural layerwise contributions in an ordinary forward pass. Export 23→24 but rank only 1→2 through 22→23.
 
-**Selective channel patching.** After a whole-layer run, take the same last-token residual and replace only `k` hidden coordinates. Rank coordinates by `|h_donor − h_target|` at that site. `top_diff` copies the largest differences, `bottom_diff` the smallest, and `random` a nested seeded subset. The score is still the final correct-minus-wrong margin. Recovery is `Δmargin(k) / Δmargin(1024)` when the full-layer effect is nonzero. Finding that a small `top_diff` k matches the whole-layer flip, while the same k of random or bottom channels does not, is evidence that the paraphrase decision is concentrated in a residual subspace. Shared top-channel indices across pairs would be a further localization clue; they are not identified neurons or weights. Single-channel scans estimate isolated causal effects and need not sum to the k-channel effect.
+**Selective channel patching.** Same last-token site as whole-layer patching, but only `k` coordinates are replaced. See the results section above for the plain-language definitions of k, |donor − target|, recovery, and the 4-question numbers. Protocol details: nested `top_diff` / `bottom_diff` / seeded `random` subsets; empty mix must be a no-op; k=1024 must match the stored whole-layer margin; single-channel scans need not add to the k-channel effect; shared top-index lists are not identified neurons or weights.
 
 ## Reference findings and limits
 
