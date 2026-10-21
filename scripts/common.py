@@ -112,22 +112,47 @@ def frozen_inputs():
     manifest = read_json(ROOT / "data/manifest.json")
     for name, digest in manifest["artifact_sha256"].items():
         require(sha(ROOT / "data" / name) == digest, f"Frozen input changed: {name}")
-    questions = read_jsonl(ROOT / "data/questions_500.jsonl")
-    paraphrases = read_jsonl(ROOT / "data/paraphrases_2500.jsonl")
+    questions = read_jsonl(ROOT / "data/questions_2000.jsonl")
+    paraphrases = read_jsonl(ROOT / "data/paraphrases_10000.jsonl")
     evaluation = read_jsonl(ROOT / "data/evaluation_questions_100.jsonl")
     prompts = read_jsonl(ROOT / "data/evaluation_prompts_600.jsonl")
     ids = [q["question_id"] for q in questions]
-    require(len(set(ids)) == 500 and ids == sorted(ids), "Expected 500 sorted unique questions.")
-    require(len(paraphrases) == 2500 and len({key(r) for r in paraphrases}) == 2500, "Expected 2500 unique paraphrases.")
-    selected = sorted(random.Random(manifest["evaluation_seed"]).sample(ids, 100))
+    size = manifest["sample_size"]
+    original_size = manifest.get("original_sample_size", size)
+    require(len(ids) == len(set(ids)) == size, "Question count/uniqueness mismatch.")
+    require(ids[:original_size] == sorted(ids[:original_size]) and ids[original_size:] == sorted(ids[original_size:]),
+            "Expected original sorted sample followed by sorted additions.")
+    require(len(paraphrases) == size * 5 and len({key(r) for r in paraphrases}) == size * 5,
+            "Paraphrase count/uniqueness mismatch.")
+    require([key(r) for r in paraphrases] == [qid + "__" + v for qid in ids for v in STYLES[1:]],
+            "Paraphrase ID/style order mismatch.")
+    selected = sorted(random.Random(manifest["evaluation_seed"]).sample(ids[:original_size], manifest["evaluation_size"]))
     require(selected == [q["question_id"] for q in evaluation] == manifest["evaluation_question_ids"], "Evaluation selection mismatch.")
     require([key(r) for r in prompts] == [qid + "__" + v for qid in selected for v in STYLES], "Prompt order mismatch.")
     return {q["question_id"]: q for q in questions}, prompts
 
 
+def legacy_input_sha(name):
+    """Hash the exact original input bytes used by the reference experiment."""
+    prefix_rows = {"questions_500.jsonl": ("questions_2000.jsonl", 500),
+                   "paraphrases_2500.jsonl": ("paraphrases_10000.jsonl", 2500)}
+    if name in prefix_rows:
+        current_name, count = prefix_rows[name]
+        with (ROOT / "data" / current_name).open("rb") as f:
+            payload = b"".join(next(f) for _ in range(count))
+        return hashlib.sha256(payload).hexdigest()
+    if name in {"manifest.json", "quality_flags.json"}:
+        return sha(ROOT / "runs/expansion_2000" / ("legacy_" + name))
+    return sha(ROOT / "data" / name)
+
+
 def verify_reference():
-    for name, digest in read_json(ROOT / "reference/manifest.json")["artifact_sha256"].items():
+    manifest = read_json(ROOT / "reference/manifest.json")
+    for name, digest in manifest["artifact_sha256"].items():
         require(sha(ROOT / name) == digest, f"Reference input changed: {name}")
+    for name in ["questions_500.jsonl", "paraphrases_2500.jsonl"]:
+        digest = manifest["original_data_artifact_sha256"]["data/" + name]
+        require(legacy_input_sha(name) == digest, f"Original reference records changed: {name}")
 
 
 def responses(run):
@@ -177,7 +202,7 @@ def run_manifest(backend, prompt_keys):
             "max_new_tokens": 48, "max_prompt_tokens": 1024, "batch_size": 1,
             "eos_token_ids": sorted(backend.eos),
             "prompt_keys": prompt_keys, "chat_template_sha256": TEMPLATE_HASH,
-            "input_sha256": {p.name: sha(p) for p in sorted((ROOT / "data").glob("*"))},
+            "input_sha256": {p.name: sha(p) for p in sorted((ROOT / "data").glob("*")) if p.is_file()},
             "code_sha256": {p.name: sha(p) for p in sorted((ROOT / "scripts").glob("*.py"))},
             "execution": backend.execution}
 

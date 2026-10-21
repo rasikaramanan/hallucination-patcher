@@ -50,7 +50,7 @@ The CPU-only commands above do not produce `plots/selective/`. Those figures nee
 
 ## Dataset and provenance
 
-The source is [TriviaQA](https://github.com/mandarjoshi90/triviaqa), distributed as [`mandarjoshi/trivia_qa`](https://huggingface.co/datasets/mandarjoshi/trivia_qa), configuration `unfiltered.nocontext`, validation split, revision `0f7faf33a3908546c6fd5b73a660e0f8ff173c2f`.
+The source is [TriviaQA](https://github.com/mandarjoshi90/triviaqa), distributed as [`mandarjoshi/trivia_qa`](https://huggingface.co/datasets/mandarjoshi/trivia_qa), configuration `unfiltered.nocontext`, validation split, revision `0f7faf33a3908546c6fd5b73a660e0f8ff173c2f`. The reference experiment below uses the original 500-question dataset; the expanded 2,000-question release is described separately below.
 
 The 11,313 eligible rows had nonempty questions and canonical answers, deduplicated by case-folded, whitespace-normalized question text in question-ID order. Python `random.Random(20261015).sample` selected 500 rows from that ordered population; the selected rows were then sorted by question ID. After all paraphrases were frozen, seed 42 selected 100 IDs from the sorted 500, again sorted for evaluation. There was no filtering by model outcomes.
 
@@ -58,14 +58,48 @@ Each question has five paraphrases in this fixed order: `lexical`, `syntactic`, 
 
 | File | Rows and schema |
 | --- | --- |
-| `data/questions_500.jsonl` | 500 objects: `question_id`, `question`, and TriviaQA's original `answer` object, including `value`, `aliases`, and `normalized_aliases` |
-| `data/paraphrases_2500.jsonl` | 2,500 objects: `question_id`, `variant_id`, `question`, plus final provenance and quality metadata |
+| `data/questions_2000.jsonl` | 2,000 objects: `question_id`, `question`, and TriviaQA's original `answer` object, including `value`, `aliases`, and `normalized_aliases` |
+| `data/paraphrases_10000.jsonl` | 10,000 objects: `question_id`, `variant_id`, `question`, plus final provenance and quality metadata |
 | `data/evaluation_questions_100.jsonl` | The 100 selected question/answer objects |
 | `data/evaluation_prompts_600.jsonl` | Each selected original followed by its five paraphrases, ordered by question ID |
 | `data/quality_flags.json` | Source/reference issues, scoring sensitivity, and descriptive literal-digit checks |
 | `data/manifest.json` | Source revision, sampling procedure, seeds, evaluation IDs, and frozen-file hashes |
 
-The four JSONL datasets retain their original bytes. Some rows contain Unicode separators inside strings: read JSONL one newline-delimited record at a time. Quality flags do not change the fixed sample. Literal-digit flags can reflect harmless changes such as writing a number in words; they are not automatic exclusions. Source-flagged groups are reported separately and excluded from patch-pair selection. The scoring-sensitive Boyle group is also excluded from patching.
+The two evaluation JSONL files retain their original bytes. The renamed question and paraphrase files retain the original 500 and 2,500 records as exact byte prefixes, followed by the new records. Some rows contain Unicode separators inside strings: read JSONL one newline-delimited record at a time. Quality flags do not change the fixed sample. Literal-digit flags can reflect harmless changes such as writing a number in words; they are not automatic exclusions. Source-flagged groups are reported separately and excluded from patch-pair selection. The scoring-sensitive Boyle group is also excluded from patching.
+
+### Expansion to 2,000 questions
+
+The expanded release appends new records to the original files, renamed to reflect their totals. It preserves all original 500 questions and their 2,500 paraphrases and adds **1,500 questions with 7,500 Luna paraphrases**, for **2,000 questions and 10,000 paraphrases** total. Original questions plus all variants provide 12,000 possible evaluation prompts. The `data/` directory remains flat and contains only the two renamed datasets, the two original evaluation files, `manifest.json`, and `quality_flags.json`. Generation/review provenance is retained locally under gitignored `runs/expansion_2000/` and is not distributed in Git. Saved IDs and updated counts are committed in `data/manifest.json`. Source issues and review flags are merged into `data/quality_flags.json`. This is a dataset expansion; the committed evaluation selection and reported model results still cover the original 100 questions. Existing inference scripts continue to use that reference selection.
+
+Selection uses the identical pinned source Parquet and eligibility/deduplication rules. The original 500 are first reproduced and checked against the frozen file. Their IDs are removed from the question-ID-sorted eligible population, leaving 10,813 questions. A fresh `random.Random(20261015).sample(remaining, 1500)` selects the additions, which are then sorted by ID. Both the additional and combined ID lists were saved before generation. This preserves the original sample; it is not a fresh `sample(population, 2000)` call. No model outcomes enter the selection.
+
+Luna received 15 batches of 100 questions containing only IDs and question text. The five styles and semantic-preservation rules match the original study. The original instruction text was recovered from the local experiment artifacts and is included in `generation_instructions.txt`, with explicit input/output instructions for the extension. Three `gpt-6-luna` Codex workers authored the variants directly, without template-based paraphrasing, browsing, answers, or model results. Different Luna workers reviewed each batch; raw generation and review corrections are retained separately. The archived instruction files retain the historical paths used during generation, before provenance was moved to gitignored `runs/`. These are assistant reviews, not independent human validation. Sampling seeds reproduce selection, not paraphrase text.
+
+The `data/` files below are committed. Every `runs/expansion_2000/` path is a local-only archive, absent from a fresh checkout.
+
+| File | Contents |
+| --- | --- |
+| `data/questions_2000.jsonl` | Original 500 source objects followed by 1,500 new objects sorted by ID |
+| `data/paraphrases_10000.jsonl` | Original 2,500 records followed by 7,500 new variants in question/style order |
+| `runs/expansion_2000/additional_question_ids_1500.json` | Frozen IDs for the additions |
+| `runs/expansion_2000/question_ids_2000.json` | Frozen IDs for the complete release |
+| `runs/expansion_2000/questions_additional_1500.jsonl` | New source question/answer objects |
+| `runs/expansion_2000/paraphrases_additional_7500.jsonl` | Final reviewed new paraphrases |
+| `runs/expansion_2000/inputs/` | Answer-free generation/review inputs |
+| `runs/expansion_2000/raw/` | Original Luna generation, grouped by question |
+| `runs/expansion_2000/reviews/` | Independent Luna findings and replacements, bound to input/output hashes |
+| `runs/expansion_2000/quality_flags.json` | Source issues, corrections, and descriptive literal-digit checks |
+| `runs/expansion_2000/selection_manifest.json` | Selection procedure and hashes frozen before generation |
+| `runs/expansion_2000/manifest.json` | Final counts, provenance, and artifact hashes |
+
+The following archive-maintenance commands require the local `runs/expansion_2000/` artifacts. They are not needed to use the committed datasets or reproduce the reference analysis. To reproduce the selection locally, use Python 3.12 with `pyarrow` installed and supply the validation Parquet from the pinned dataset revision. Its required SHA-256 is recorded in both manifests; an incorrect source is rejected. Existing selection artifacts are checked rather than overwritten:
+
+```bash
+python scripts/prepare_expansion.py --source /path/to/validation-00000-of-00001.parquet
+python scripts/finalize_expansion.py --check
+```
+
+The second command uses only the standard library. It checks exact original-record prefix hashes, saved ID coverage, answer-free inputs, independent review coverage and hashes, five distinct nonempty variants per new question, corrections, and exact assembly of the final paraphrases. It does not call a model or regenerate text. Without `--check`, it validates the assembled records and rebuilds the current metadata from the archived generation/review records. The original manifest and quality flags are archived as `legacy_manifest.json` and `legacy_quality_flags.json` under `runs/expansion_2000/`. Reference verification does not depend on the ignored archive: it checks current committed input hashes and the exact original question/paraphrase prefixes. `reference/manifest.json` retains the historical data hashes separately, and all reference result hashes remain unchanged.
 
 ## Run the model pipeline
 

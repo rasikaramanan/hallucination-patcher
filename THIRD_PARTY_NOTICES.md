@@ -10,7 +10,7 @@ Dataset distribution: https://huggingface.co/datasets/mandarjoshi/trivia_qa
 
 The upstream README states that Apache-2.0 applies to code and data. The original license text, including its copyright notice, is retained in `licenses/TriviaQA-LICENSE`.
 
-This handoff selects source question/answer rows, adds frozen paraphrases and quality flags, and distributes separate experiment-output annotations. The four final dataset JSONL files retain their frozen bytes. The original TriviaQA questions and aliases are not corrected or rewritten.
+This handoff selects source question/answer rows, adds frozen paraphrases and quality flags, and distributes separate experiment-output annotations. The evaluation JSONL files retain their frozen bytes; the original question and paraphrase records remain exact byte prefixes of the renamed, expanded datasets. The 2,000-question expansion uses the same pinned TriviaQA source and adds 1,500 selected questions with 7,500 Luna paraphrases; its selection, raw generation, and review records are retained locally in gitignored `runs/expansion_2000/` and are not distributed in Git. Selected IDs, provenance metadata, and quality flags remain in the committed `data/` files. The original TriviaQA questions and aliases are not corrected or rewritten.
 
 ## Qwen3.5-0.8B
 
