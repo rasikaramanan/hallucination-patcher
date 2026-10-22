@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 import re
 import string
+from model_profiles import model_profile, QWEN_ID
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_ID = "Qwen/Qwen3.5-0.8B"
@@ -78,9 +79,20 @@ def write_csv(path, rows, fields=None):
 
 def output_dir(path):
     path = Path(path).resolve()
-    require(path.is_relative_to(ROOT / "runs") and path != ROOT / "runs", "Write experiment outputs to a named directory under runs/.")
+    base = (ROOT / "runs").resolve()
+    require(path.is_relative_to(base) and path != base, "Write experiment outputs to a named directory under runs/.")
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def repo_relative(path):
+    """Stable provenance paths, including externally mounted models/runs folders."""
+    path = Path(path).resolve()
+    for name in ("runs", "models"):
+        base = (ROOT / name).resolve()
+        if path.is_relative_to(base):
+            return Path(name) / path.relative_to(base)
+    return path.relative_to(ROOT)
 
 
 def key(row):
@@ -163,6 +175,8 @@ def bind_manifest(path, value):
 
 
 def load_backend(name, model):
+    profile = model_profile(read_json(Path(model) / "download_manifest.json")["model_id"])
+    require(name in profile["backends"], f"{profile['model_id']} requires one of {profile['backends']}")
     if name == "mlx":
         from backend_mlx import Backend
     else:
@@ -172,27 +186,40 @@ def load_backend(name, model):
 
 def validate_model(path):
     manifest = read_json(path / "download_manifest.json")
-    require(manifest["model_id"] == MODEL_ID and manifest["revision"] == REVISION, "Wrong checkpoint revision.")
+    profile = model_profile(manifest["model_id"])
+    require(manifest["revision"] == profile["revision"], "Wrong checkpoint revision.")
+    require({"config.json", "tokenizer_config.json"} <= set(manifest["artifact_sha256"])
+            and any(name.endswith(".safetensors") for name in manifest["artifact_sha256"]), "Incomplete checkpoint manifest.")
     for name, digest in manifest["artifact_sha256"].items():
         require(sha(path / name) == digest, f"Model artifact changed: {name}")
     cfg = read_json(path / "config.json")
-    text = cfg["text_config"]
+    text = cfg.get("text_config", cfg)
     require(not cfg.get("quantization") and not cfg.get("quantization_config"), "Use original unquantized weights.")
-    require(text["num_hidden_layers"] == 24 and text["hidden_size"] == 1024 and text["tie_word_embeddings"], "Unexpected text architecture.")
-    require(text["layer_types"] == ["full_attention" if i % 4 == 0 else "linear_attention" for i in range(1, 25)], "Unexpected block order.")
+    require(not text.get("quantization") and not text.get("quantization_config"), "Use original unquantized weights.")
+    require(cfg["model_type"] == profile["model_type"], "Unexpected model type.")
+    require(text["num_hidden_layers"] == profile["num_hidden_layers"] and text["hidden_size"] == profile["hidden_size"]
+            and text.get("tie_word_embeddings", True), "Unexpected text architecture.")
+    if profile["model_id"] == QWEN_ID:
+        require(text["layer_types"] == profile["layer_types"], "Unexpected block order.")
+    else:
+        require(text["sliding_window"] == 512 and text["sliding_window_pattern"] == 6
+                and text.get("final_logit_softcapping") is None, "Unexpected Gemma attention/readout configuration.")
     return cfg
 
 
 def run_manifest(backend, prompt_keys):
+    profile = backend.profile
     packages = ["numpy", "matplotlib", "transformers", "huggingface-hub"]
     packages += ["mlx", "mlx-lm"] if backend.name == "mlx" else ["torch"]
-    return {"model_id": MODEL_ID, "model_revision": REVISION, "backend": backend.name,
+    return {"model_id": profile["model_id"], "model_revision": profile["revision"], "backend": backend.name,
+            "model_label": profile["label"], "num_hidden_layers": backend.n_layers,
+            "hidden_size": backend.hidden_size, "layer_types": backend.block_types,
             "packages": {p: importlib.metadata.version(p) for p in packages},
             "hardware": backend.hardware(), "dtype": "bfloat16", "parameter_tensor_dtypes": backend.precision(), "probability_dtype": "float32",
-            "system_prompt": SYSTEM, "enable_thinking": False, "temperature": 0, "generation_seed": 42,
+            "system_prompt": SYSTEM, "enable_thinking": profile["enable_thinking"], "temperature": 0, "generation_seed": 42,
             "max_new_tokens": 48, "max_prompt_tokens": 1024, "batch_size": 1,
             "eos_token_ids": sorted(backend.eos),
-            "prompt_keys": prompt_keys, "chat_template_sha256": TEMPLATE_HASH,
+            "prompt_keys": prompt_keys, "chat_template_sha256": profile["chat_template_sha256"],
             "input_sha256": {p.name: sha(p) for p in sorted((ROOT / "data").glob("*")) if p.is_file()},
             "code_sha256": {p.name: sha(p) for p in sorted((ROOT / "scripts").glob("*.py"))},
             "execution": backend.execution}
@@ -203,10 +230,12 @@ def check_run(run, backend):
     require(run_manifest(backend, manifest["prompt_keys"]) == manifest, "Run provenance changed; use a new run directory.")
 
 
-def prompt_ids(tokenizer, question):
-    require(hashlib.sha256(str(tokenizer.chat_template).encode()).hexdigest() == TEMPLATE_HASH, "Chat template mismatch.")
+def prompt_ids(tokenizer, question, profile=None):
+    profile = profile or model_profile()
+    require(hashlib.sha256(str(tokenizer.chat_template).encode()).hexdigest() == profile["chat_template_sha256"], "Chat template mismatch.")
+    kwargs = {} if profile["enable_thinking"] is None else {"enable_thinking": profile["enable_thinking"]}
     prompt = tokenizer.apply_chat_template([{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}],
-                                           tokenize=False, add_generation_prompt=True, enable_thinking=False)
+                                           tokenize=False, add_generation_prompt=True, **kwargs)
     ids = tokenizer.encode(prompt, add_special_tokens=False)
     require(1 < len(ids) <= 1024, "Prompt length outside protocol; do not truncate.")
     return ids

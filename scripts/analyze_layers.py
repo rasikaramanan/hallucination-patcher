@@ -99,7 +99,7 @@ def main():
         for r in [r for r in rows if r["question_id"] == spec["question_id"]]:
             with np.load(run / "activations" / (key(r) + ".npz")) as saved:
                 require(saved["prompt_token_ids"].tolist() == r["prompt_token_ids"], "Activation context mismatch.")
-                require(saved["residuals"].shape == (24, 1024), "Expected 24 last-position residuals.")
+                require(saved["residuals"].shape == (backend.n_layers, backend.hidden_size), "Unexpected last-position residual dimensions.")
                 states = [backend.from_numpy(s) for s in saved["residuals"]]
             base = {"question_id": r["question_id"], "variant_id": r["variant_id"],
                     "generated_text": r["generated_text"], "reviewed_correct": r["reviewed_correct"]}

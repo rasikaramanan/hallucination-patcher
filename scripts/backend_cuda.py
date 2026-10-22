@@ -1,12 +1,13 @@
-"""CUDA: native Qwen3.5 hybrid caches and post-complete-block tensor hooks."""
+"""CUDA: native Qwen/Gemma caches and post-complete-block residual hooks."""
 import copy
 import os
 import platform
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 import numpy as np
 import torch
-from transformers import AutoTokenizer, Qwen3_5ForConditionalGeneration
+from transformers import AutoTokenizer, Gemma3ForCausalLM, Qwen3_5ForConditionalGeneration
 from common import read_json, require, validate_model
+from model_profiles import model_profile, QWEN_ID
 
 
 class Backend:
@@ -15,6 +16,9 @@ class Backend:
 
     def __init__(self, path):
         cfg = validate_model(path)
+        self.profile = model_profile(read_json(path / "download_manifest.json")["model_id"])
+        self.n_layers = self.profile["num_hidden_layers"]
+        self.hidden_size = self.profile["hidden_size"]
         require(torch.cuda.is_available() and torch.cuda.is_bf16_supported(), "CUDA with BF16 support is required.")
         torch.manual_seed(42)
         torch.cuda.manual_seed_all(42)
@@ -26,15 +30,22 @@ class Backend:
         import importlib.util
         require(all(importlib.util.find_spec(p) is None for p in ["causal_conv1d", "fla"]),
                 "Use the clean locked CUDA environment without optional convolution/FLA packages.")
-        self.model = Qwen3_5ForConditionalGeneration.from_pretrained(
+        qwen = self.profile["model_id"] == QWEN_ID
+        model_class = Qwen3_5ForConditionalGeneration if qwen else Gemma3ForCausalLM
+        self.model = model_class.from_pretrained(
             str(path), dtype=torch.bfloat16, attn_implementation="eager", local_files_only=True,
             trust_remote_code=False, use_kernels=False).to("cuda").eval()
         self.model.requires_grad_(False)
         self.tokenizer = AutoTokenizer.from_pretrained(str(path), local_files_only=True, trust_remote_code=False)
-        self.backbone = self.model.model.language_model
+        self.backbone = self.model.model.language_model if qwen else self.model.model
+        if not qwen:
+            self.execution = "PyTorch Gemma3 native sliding/full attention and caches; eager attention; prefix prefill then cached single-token blocks; native BF16 greedy log-softmax; BF16 projection and float32 probability readout"
         require(self.backbone.embed_tokens.weight.dtype == torch.bfloat16, "Checkpoint must remain BF16.")
         require(self.model.lm_head.weight.data_ptr() == self.backbone.embed_tokens.weight.data_ptr(), "Expected tied unembedding.")
-        self.block_types = cfg["text_config"]["layer_types"]
+        self.block_types = list(self.profile["layer_types"])
+        require(len(self.backbone.layers) == self.n_layers, "Unexpected layer count.")
+        if not qwen:
+            require(list(self.model.config.layer_types) == self.block_types, "Unexpected Gemma block order.")
         # Match MLX-LM's explicit top-level/generation-config stop IDs plus the
         # tokenizer EOS. Do not inherit an extra text-config default from HF.
         stop_ids = cfg.get("eos_token_id", [])
@@ -67,13 +78,14 @@ class Backend:
         states, hooks = [], []
         def hook(number):
             def apply(module, args, out):
-                require(isinstance(out, torch.Tensor) and tuple(out.shape) == (1, 1, 1024), "Unexpected complete-block output.")
+                state = out[0] if isinstance(out, tuple) else out
+                require(isinstance(state, torch.Tensor) and tuple(state.shape) == (1, 1, self.hidden_size), "Unexpected complete-block output.")
                 if patch is not None and number == patch[0]:
-                    require(tuple(patch[1].shape) == (1, 1, 1024), "Patch exactly one residual vector.")
-                    out = patch[1].clone()
+                    require(tuple(patch[1].shape) == (1, 1, self.hidden_size), "Patch exactly one residual vector.")
+                    state = patch[1].clone()
                 if capture:
-                    states.append(out.clone())
-                return out
+                    states.append(state.clone())
+                return (state, *out[1:]) if isinstance(out, tuple) else state
             return apply
         try:
             for i, layer in enumerate(self.backbone.layers, 1):
@@ -92,7 +104,7 @@ class Backend:
         token = prefix[-1] if prefix else prompt[-1]
         logits, _, states = self._step(token, copy.deepcopy(cache), capture=True)
         standard, _ = self.forward([token], copy.deepcopy(cache))
-        require(len(states) == 24 and self.error(logits, standard) == 0, "Capture changes ordinary cached execution.")
+        require(len(states) == self.n_layers and self.error(logits, standard) == 0, "Capture changes ordinary cached execution.")
         require(self.error(self.readout(states[-1]), standard) == 0, "Final normalization/unembedding mismatch.")
         require(all(s.dtype == torch.bfloat16 for s in states), "Captured residual dtype must remain BF16.")
         dtypes = set()
@@ -106,7 +118,7 @@ class Backend:
     def mix_residual(self, target, donor, indices):
         if not indices:
             return target.clone()
-        if len(indices) == 1024:
+        if len(indices) == self.hidden_size:
             return donor.clone()
         out = target.clone()
         idx = torch.tensor(indices, device=out.device, dtype=torch.long)

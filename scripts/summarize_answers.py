@@ -105,10 +105,16 @@ def main():
             'incorrect_to_correct_vs_original': sum(not g['correct'][0] and g['correct'][i] for g in groups)})
     summary['per_variant'] = variant_rows
     old = {key(r): r for r in read_jsonl(ROOT / 'reference/responses.jsonl')}
-    overlap = [r for r in rows if key(r) in old]
+    reference_model = read_json(ROOT / 'reference/experiment_settings.json')['inference']['model_id']
+    same_model = manifest['model_id'] == reference_model
+    overlap = [r for r in rows if key(r) in old] if same_model else []
     changed = [r for r in overlap if r['response_sha256'] != identity(old[key(r)])]
     summary['reference_comparison'] = {'overlapping_prompts': len(overlap),
         'identical_text_and_token_ids': len(overlap)-len(changed), 'changed_responses': len(changed)}
+    if not same_model:
+        summary['reference_comparison'] = {'status': 'not_applicable_different_model',
+            'reference_model_id': reference_model,
+            'reason': 'Token identities are model-specific. Use compare_models.py for paired answer metrics.'}
     write_json(out / 'summary.json', summary)
     write_json(out / 'question_metrics.json', groups)
     write_jsonl(out / 'scored_responses.jsonl', scores)

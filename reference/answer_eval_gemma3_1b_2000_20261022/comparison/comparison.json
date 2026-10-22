@@ -1,0 +1,139 @@
+{
+  "baseline": {
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "backend": "mlx",
+    "dtype": "bfloat16",
+    "hardware": null
+  },
+  "candidate": {
+    "model_id": "google/gemma-3-1b-it",
+    "model_revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+    "backend": "cuda",
+    "dtype": "bfloat16",
+    "hardware": {
+      "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+      "architecture": "x86_64",
+      "device": "NVIDIA L4",
+      "cuda_runtime": "13.0",
+      "compute_capability": [
+        8,
+        9
+      ]
+    }
+  },
+  "n_questions": 2000,
+  "n_prompts": 12000,
+  "bootstrap": {
+    "draws": 2000,
+    "seed": 42,
+    "unit": "paired question group, all six wordings together"
+  },
+  "interpretation": "Descriptive model/backend comparison; token IDs and layer numbers are not aligned. Mechanistic eligible sets may differ.",
+  "metrics": [
+    {
+      "metric": "strict_accuracy",
+      "baseline": 0.12125,
+      "candidate": 0.17908333333333334,
+      "difference": 0.05783333333333333,
+      "difference_ci_low": 0.04541666666666668,
+      "difference_ci_high": 0.0705020833333334
+    },
+    {
+      "metric": "original_accuracy",
+      "baseline": 0.114,
+      "candidate": 0.19,
+      "difference": 0.076,
+      "difference_ci_low": 0.06,
+      "difference_ci_high": 0.094
+    },
+    {
+      "metric": "paraphrase_accuracy",
+      "baseline": 0.1227,
+      "candidate": 0.17689999999999997,
+      "difference": 0.054200000000000005,
+      "difference_ci_low": 0.0417,
+      "difference_ci_high": 0.06710249999999997
+    },
+    {
+      "metric": "mixed_rate",
+      "baseline": 0.1515,
+      "candidate": 0.2145,
+      "difference": 0.063,
+      "difference_ci_low": 0.0435,
+      "difference_ci_high": 0.083
+    },
+    {
+      "metric": "correctness_flip_rate",
+      "baseline": 0.06250000000000001,
+      "candidate": 0.09409999999999999,
+      "difference": 0.0316,
+      "difference_ci_low": 0.021897499999999993,
+      "difference_ci_high": 0.04210000000000001
+    },
+    {
+      "metric": "consistent_answer_rate",
+      "baseline": 0.129,
+      "candidate": 0.1255,
+      "difference": -0.0035,
+      "difference_ci_low": -0.0205,
+      "difference_ci_high": 0.013
+    },
+    {
+      "metric": "answer_change_rate",
+      "baseline": 0.6092000000000001,
+      "candidate": 0.6254,
+      "difference": 0.016200000000000003,
+      "difference_ci_low": -0.00209999999999999,
+      "difference_ci_high": 0.0347
+    },
+    {
+      "metric": "accuracy_original",
+      "baseline": 0.114,
+      "candidate": 0.19,
+      "difference": 0.076,
+      "difference_ci_low": 0.06,
+      "difference_ci_high": 0.094
+    },
+    {
+      "metric": "accuracy_lexical",
+      "baseline": 0.1275,
+      "candidate": 0.1855,
+      "difference": 0.058,
+      "difference_ci_low": 0.0415,
+      "difference_ci_high": 0.075
+    },
+    {
+      "metric": "accuracy_syntactic",
+      "baseline": 0.1235,
+      "candidate": 0.181,
+      "difference": 0.0575,
+      "difference_ci_low": 0.0399875,
+      "difference_ci_high": 0.0755
+    },
+    {
+      "metric": "accuracy_formal",
+      "baseline": 0.125,
+      "candidate": 0.1755,
+      "difference": 0.0505,
+      "difference_ci_low": 0.0345,
+      "difference_ci_high": 0.068
+    },
+    {
+      "metric": "accuracy_conversational",
+      "baseline": 0.119,
+      "candidate": 0.163,
+      "difference": 0.044,
+      "difference_ci_low": 0.0275,
+      "difference_ci_high": 0.06051249999999993
+    },
+    {
+      "metric": "accuracy_reordered",
+      "baseline": 0.1185,
+      "candidate": 0.1795,
+      "difference": 0.061,
+      "difference_ci_low": 0.044,
+      "difference_ci_high": 0.0775
+    }
+  ]
+}

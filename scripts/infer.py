@@ -52,7 +52,7 @@ def main():
     for r in prompts:
         dest = out / "records" / (key(r) + ".json")
         activation = out / "activations" / (key(r) + ".npz")
-        ids = prompt_ids(backend.tokenizer, r["question"])
+        ids = prompt_ids(backend.tokenizer, r["question"], backend.profile)
         if dest.exists():
             saved = read_json(dest)
             require(saved["prompt_token_ids"] == ids and identity(saved) == saved["response_sha256"] and activation.exists(), "Incomplete or changed record.")
@@ -63,9 +63,9 @@ def main():
             first, lp = backend.greedy(base["logits"])
             require(first == saved["generated_token_ids"][0], "Capture does not match generated first token.")
             require(lp == saved["generated_token_logprobs"][0], "Capture does not match generated first logprob.")
-            require(len(base["states"]) == 24, "Expected 24 complete-block captures.")
+            require(len(base["states"]) == backend.n_layers, "Unexpected complete-block capture count.")
             residuals = np.stack([backend.to_numpy(s) for s in base["states"]])
-            require(residuals.shape == (24, 1024) and np.isfinite(residuals).all(), "Invalid residual capture.")
+            require(residuals.shape == (backend.n_layers, backend.hidden_size) and np.isfinite(residuals).all(), "Invalid residual capture.")
             np.savez_compressed(activation, residuals=residuals, prompt_token_ids=np.array(ids, dtype=np.int32))
             saved["validation"] = {"final_logit_error": 0.0, "first_token_matches": True, "first_logprob_error": 0.0,
                                    "residual_dtype": "bfloat16", "cache_state_dtypes": base["cache_dtypes"]}

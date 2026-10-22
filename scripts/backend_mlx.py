@@ -7,6 +7,7 @@ from mlx_lm import load, stream_generate
 from mlx_lm.models.base import create_attention_mask, create_ssm_mask
 from mlx_lm.sample_utils import make_sampler
 from common import require, validate_model
+from model_profiles import model_profile
 
 
 class Backend:
@@ -15,6 +16,9 @@ class Backend:
 
     def __init__(self, path):
         validate_model(path)
+        self.profile = model_profile()
+        self.n_layers = self.profile["num_hidden_layers"]
+        self.hidden_size = self.profile["hidden_size"]
         require(mx.metal.is_available(), "MLX requires Apple Silicon with Metal access.")
         mx.set_default_device(mx.gpu)
         mx.random.seed(42)

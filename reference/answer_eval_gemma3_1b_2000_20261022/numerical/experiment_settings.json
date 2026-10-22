@@ -1,0 +1,81 @@
+{
+  "model_id": "google/gemma-3-1b-it",
+  "model_revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+  "backend": "cuda",
+  "packages": {
+    "numpy": "2.5.4",
+    "matplotlib": "3.11.2",
+    "transformers": "5.20.0",
+    "huggingface-hub": "2.2.0",
+    "torch": "2.14.1+cu130"
+  },
+  "dtype": "bfloat16",
+  "parameter_tensor_dtypes": {
+    "torch.bfloat16": 340
+  },
+  "probability_dtype": "float32",
+  "system_prompt": "Answer the trivia question with only the short answer. Do not explain.",
+  "enable_thinking": null,
+  "temperature": 0,
+  "generation_seed": 42,
+  "max_new_tokens": 48,
+  "max_prompt_tokens": 1024,
+  "batch_size": 1,
+  "eos_token_ids": [
+    1,
+    106
+  ],
+  "execution": "PyTorch Gemma3 native sliding/full attention and caches; eager attention; prefix prefill then cached single-token blocks; native BF16 greedy log-softmax; BF16 projection and float32 probability readout",
+  "scope": "26-layer capture of every saved answer prompt",
+  "num_hidden_layers": 26,
+  "hidden_size": 1152,
+  "layer_types": [
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "sliding_attention",
+    "full_attention",
+    "sliding_attention",
+    "sliding_attention"
+  ],
+  "model_label": "Gemma 3 1B IT",
+  "hardware": {
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+    "architecture": "x86_64",
+    "device": "NVIDIA L4",
+    "cuda_runtime": "13.0",
+    "compute_capability": [
+      8,
+      9
+    ]
+  },
+  "chat_template_sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4",
+  "n_prompts": 12000,
+  "n_questions": 2000,
+  "layers": 26,
+  "pair_selection_seed": 42,
+  "bootstrap": {
+    "seed": 42,
+    "draws": 2000,
+    "unit": "question group"
+  }
+}

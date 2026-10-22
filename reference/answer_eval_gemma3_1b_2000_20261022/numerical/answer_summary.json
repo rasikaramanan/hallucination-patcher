@@ -1,0 +1,258 @@
+{
+  "n_questions": 2000,
+  "n_prompts": 12000,
+  "strict_correct": 2149,
+  "strict_accuracy": 0.17908333333333334,
+  "clean_correct": 2149,
+  "clean_accuracy": 0.17908333333333334,
+  "original_correct": 380,
+  "original_accuracy": 0.19,
+  "paraphrase_correct": 1769,
+  "paraphrase_accuracy": 0.1769,
+  "paraphrase_minus_original_accuracy": -0.0131,
+  "always_correct": 152,
+  "always_incorrect": 1419,
+  "mixed": 429,
+  "mixed_paraphrases_only": 399,
+  "same_normalized_answer_all_six": 251,
+  "changed_answer_pairs": 6254,
+  "original_paraphrase_pairs": 10000,
+  "correct_to_incorrect_pairs": 536,
+  "incorrect_to_correct_pairs": 405,
+  "correct_count_histogram": {
+    "0": 1419,
+    "1": 113,
+    "2": 82,
+    "3": 68,
+    "4": 74,
+    "5": 92,
+    "6": 152
+  },
+  "scoring": "Existing score_answer normalized exact match against canonical answer and all supplied aliases; no manual correctness review",
+  "sensitivity": "mixed = some but not all six responses exact-match correct; answer changes compare normalized strings, not semantic equivalence",
+  "n_source_flagged_questions": 233,
+  "at_token_limit": 8,
+  "finish_reasons": {
+    "stop": 11992,
+    "length": 8
+  },
+  "bootstrap": {
+    "method": "percentile bootstrap of original-question groups; all six variants resampled together",
+    "draws": 2000,
+    "seed": 42,
+    "level": 0.95,
+    "intervals": {
+      "strict_accuracy": [
+        0.16516458333333334,
+        0.19350416666666664
+      ],
+      "original_accuracy": [
+        0.1734875,
+        0.20801249999999993
+      ],
+      "paraphrase_accuracy": [
+        0.16299999999999998,
+        0.1913
+      ],
+      "paraphrase_minus_original_accuracy": [
+        -0.023900000000000005,
+        -0.002799999999999996
+      ],
+      "mixed_rate": [
+        0.196,
+        0.2335
+      ],
+      "consistent_answer_rate": [
+        0.1114875,
+        0.1395
+      ]
+    }
+  },
+  "subsets": {
+    "original_100": {
+      "n_questions": 100,
+      "n_prompts": 600,
+      "strict_correct": 113,
+      "strict_accuracy": 0.18833333333333332,
+      "clean_correct": 113,
+      "clean_accuracy": 0.18833333333333332,
+      "original_correct": 23,
+      "original_accuracy": 0.23,
+      "paraphrase_correct": 90,
+      "paraphrase_accuracy": 0.18,
+      "paraphrase_minus_original_accuracy": -0.05000000000000002,
+      "always_correct": 7,
+      "always_incorrect": 70,
+      "mixed": 23,
+      "mixed_paraphrases_only": 21,
+      "same_normalized_answer_all_six": 6,
+      "changed_answer_pairs": 328,
+      "original_paraphrase_pairs": 500,
+      "correct_to_incorrect_pairs": 37,
+      "incorrect_to_correct_pairs": 12,
+      "correct_count_histogram": {
+        "0": 70,
+        "1": 6,
+        "2": 5,
+        "3": 1,
+        "4": 3,
+        "5": 8,
+        "6": 7
+      }
+    },
+    "original_500": {
+      "n_questions": 500,
+      "n_prompts": 3000,
+      "strict_correct": 556,
+      "strict_accuracy": 0.18533333333333332,
+      "clean_correct": 556,
+      "clean_accuracy": 0.18533333333333332,
+      "original_correct": 97,
+      "original_accuracy": 0.194,
+      "paraphrase_correct": 459,
+      "paraphrase_accuracy": 0.1836,
+      "paraphrase_minus_original_accuracy": -0.010399999999999993,
+      "always_correct": 42,
+      "always_incorrect": 352,
+      "mixed": 106,
+      "mixed_paraphrases_only": 100,
+      "same_normalized_answer_all_six": 60,
+      "changed_answer_pairs": 1551,
+      "original_paraphrase_pairs": 2500,
+      "correct_to_incorrect_pairs": 128,
+      "incorrect_to_correct_pairs": 102,
+      "correct_count_histogram": {
+        "0": 352,
+        "1": 26,
+        "2": 23,
+        "3": 16,
+        "4": 21,
+        "5": 20,
+        "6": 42
+      }
+    },
+    "added_1500": {
+      "n_questions": 1500,
+      "n_prompts": 9000,
+      "strict_correct": 1593,
+      "strict_accuracy": 0.177,
+      "clean_correct": 1593,
+      "clean_accuracy": 0.177,
+      "original_correct": 283,
+      "original_accuracy": 0.18866666666666668,
+      "paraphrase_correct": 1310,
+      "paraphrase_accuracy": 0.17466666666666666,
+      "paraphrase_minus_original_accuracy": -0.014000000000000012,
+      "always_correct": 110,
+      "always_incorrect": 1067,
+      "mixed": 323,
+      "mixed_paraphrases_only": 299,
+      "same_normalized_answer_all_six": 191,
+      "changed_answer_pairs": 4703,
+      "original_paraphrase_pairs": 7500,
+      "correct_to_incorrect_pairs": 408,
+      "incorrect_to_correct_pairs": 303,
+      "correct_count_histogram": {
+        "0": 1067,
+        "1": 87,
+        "2": 59,
+        "3": 52,
+        "4": 53,
+        "5": 72,
+        "6": 110
+      }
+    },
+    "source_unflagged": {
+      "n_questions": 1767,
+      "n_prompts": 10602,
+      "strict_correct": 1994,
+      "strict_accuracy": 0.18807772118468213,
+      "clean_correct": 1994,
+      "clean_accuracy": 0.18807772118468213,
+      "original_correct": 351,
+      "original_accuracy": 0.19864176570458403,
+      "paraphrase_correct": 1643,
+      "paraphrase_accuracy": 0.18596491228070175,
+      "paraphrase_minus_original_accuracy": -0.012676853423882278,
+      "always_correct": 139,
+      "always_incorrect": 1224,
+      "mixed": 404,
+      "mixed_paraphrases_only": 376,
+      "same_normalized_answer_all_six": 228,
+      "changed_answer_pairs": 5448,
+      "original_paraphrase_pairs": 8835,
+      "correct_to_incorrect_pairs": 501,
+      "incorrect_to_correct_pairs": 389,
+      "correct_count_histogram": {
+        "0": 1224,
+        "1": 106,
+        "2": 78,
+        "3": 65,
+        "4": 72,
+        "5": 83,
+        "6": 139
+      }
+    }
+  },
+  "per_variant": [
+    {
+      "variant_id": "original",
+      "n": 2000,
+      "strict_correct": 380,
+      "strict_accuracy": 0.19,
+      "clean_correct": 380,
+      "correct_to_incorrect_vs_original": 0,
+      "incorrect_to_correct_vs_original": 0
+    },
+    {
+      "variant_id": "lexical",
+      "n": 2000,
+      "strict_correct": 371,
+      "strict_accuracy": 0.1855,
+      "clean_correct": 371,
+      "correct_to_incorrect_vs_original": 86,
+      "incorrect_to_correct_vs_original": 77
+    },
+    {
+      "variant_id": "syntactic",
+      "n": 2000,
+      "strict_correct": 362,
+      "strict_accuracy": 0.181,
+      "clean_correct": 362,
+      "correct_to_incorrect_vs_original": 101,
+      "incorrect_to_correct_vs_original": 83
+    },
+    {
+      "variant_id": "formal",
+      "n": 2000,
+      "strict_correct": 351,
+      "strict_accuracy": 0.1755,
+      "clean_correct": 351,
+      "correct_to_incorrect_vs_original": 111,
+      "incorrect_to_correct_vs_original": 82
+    },
+    {
+      "variant_id": "conversational",
+      "n": 2000,
+      "strict_correct": 326,
+      "strict_accuracy": 0.163,
+      "clean_correct": 326,
+      "correct_to_incorrect_vs_original": 128,
+      "incorrect_to_correct_vs_original": 74
+    },
+    {
+      "variant_id": "reordered",
+      "n": 2000,
+      "strict_correct": 359,
+      "strict_accuracy": 0.1795,
+      "clean_correct": 359,
+      "correct_to_incorrect_vs_original": 110,
+      "incorrect_to_correct_vs_original": 89
+    }
+  ],
+  "reference_comparison": {
+    "status": "not_applicable_different_model",
+    "reference_model_id": "Qwen/Qwen3.5-0.8B",
+    "reason": "Token identities are model-specific. Use compare_models.py for paired answer metrics."
+  }
+}

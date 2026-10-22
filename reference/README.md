@@ -1,5 +1,7 @@
 # Results to share
 
+The [Gemma 3 1B results](answer_eval_gemma3_1b_2000_20261022/README.md) provide a separate evaluation of the same 2,000 questions and 12,000 wordings, including a [paired comparison with saved Qwen results](answer_eval_gemma3_1b_2000_20261022/comparison/comparison.png). Gemma/CUDA scores 17.908% strict exact match versus Qwen/MLX's 12.125%; both model and backend differ. Each model has its own dated gallery and fresh patch-eligibility decisions.
+
 Use the [2,000-question results guide](answer_eval_2000_20261021/README.md) for the expanded experiment. It links the figures and explains each numerical table. Share that entire dated folder for a results-only handoff; share the repository when your colleague also needs the frozen dataset, code, and rerun commands.
 
 For most analysis, start with these files in `answer_eval_2000_20261021/numerical/`:

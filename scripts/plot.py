@@ -18,6 +18,15 @@ DISPLAY = {"repair": "Correct donor → originally wrong run", "reverse": "Wrong
            "unrelated_wrong": "Different-question donor → originally wrong run", "unrelated_correct": "Different-question donor → originally correct run"}
 
 
+def layer_count(data):
+    return int(data.get("architecture", {}).get("num_hidden_layers") or
+               max((int(r["layer"]) for r in data.get("layers", [])), default=24))
+
+
+def layer_ticks(last, start=1, penultimate=False):
+    return sorted({start, last, *range(4, last + 1, 4), *([last - 1] if penultimate else [])})
+
+
 def save(fig, out, name, dpi):
     if FIGURE_CONTEXT:
         title = fig._suptitle.get_text() if fig._suptitle else ""
@@ -29,6 +38,7 @@ def save(fig, out, name, dpi):
 
 
 def study_plots(data, summary, questions, out, correctness_field="reviewed_correct", correctness_label="Reviewed"):
+    n_layers = layer_count(data)
     rows, groups = data["responses"], data["groups"]
     by_q, layers = defaultdict(list), defaultdict(list)
     for r in rows:
@@ -58,15 +68,15 @@ def study_plots(data, summary, questions, out, correctness_field="reviewed_corre
         for r in by_q[qid]:
             field = "best_single_token_alias_logprob" if use_alias else "canonical_first_token_logprob"
             y = [float(l[field]) for l in layers[key(r)]]
-            ax.plot(range(1, 25), y, color="#23856a" if r[correctness_field] else "#ae4a47", alpha=.75,
+            ax.plot(range(1, n_layers + 1), y, color="#23856a" if r[correctness_field] else "#ae4a47", alpha=.75,
                     linestyle="-" if r["variant_id"] == "original" else "--",
                     label=r["variant_id"] + (" ✓" if r[correctness_field] else " ×"))
-        for layer in range(4, 25, 4):
+        for layer in sorted({int(r["layer"]) for r in data["layers"] if r["block_type"] == "full_attention"}):
             ax.axvline(layer, color="0.8", lw=.6, zorder=0)
         ax.set(title=f"{qid} · {questions[qid]['answer']['value']} · {g['correct_of_6']}/6 correct",
                xlabel="Layer (vertical lines: full attention)",
                ylabel="Best single-token alias log P" if use_alias else "Canonical first-token log P (proxy)",
-               xticks=[1, 4, 8, 12, 16, 20, 24])
+               xticks=layer_ticks(n_layers))
         ax.legend(fontsize=7, ncol=2)
     for ax in list(axes.flat)[len(candidates):]:
         ax.axis("off")
@@ -75,6 +85,7 @@ def study_plots(data, summary, questions, out, correctness_field="reviewed_corre
 
 
 def competing_plot(data, prompts, out):
+    n_layers = layer_count(data)
     cases = [("bb_6860", "Piano", "trumpet"), ("dpql_608", "Milton Friedman", "John Maynard Keynes"), ("jp_3598", "Lake Nicaragua", "Lake Titicaca")]
     fig, axes = plt.subplots(3, 2, figsize=(14, 13), constrained_layout=True)
     for i, (qid, good, bad) in enumerate(cases):
@@ -83,16 +94,21 @@ def competing_plot(data, prompts, out):
             mode = "conditional" if qid == "jp_3598" else "prompt"
             matches = [r for r in data["candidate_curves"] if r["question_id"] == qid and r["variant_id"] == variant and r["context_kind"] == mode]
             if not matches:
+                ax.text(.5, .5, f"{qid} / {variant}\nNo eligible {mode} candidate comparison", ha="center", va="center")
                 ax.axis("off")
                 continue
             r = matches[0]
             for role, answer, color in [("correct", good, GREEN), ("wrong", bad, RED)]:
-                c = next(c for c in r["curves"] if c["role"] == role and c["surface"].strip() == answer)
-                ax.plot(range(1, 25), [np.exp(l["logprob"]) for l in c["layers"]], color=color, lw=2,
+                options = [c for c in r["curves"] if c["role"] == role]
+                if not options:
+                    continue
+                c = next((c for c in options if c["surface"].strip() == answer), options[0])
+                answer = c["surface"].strip()
+                ax.plot(range(1, n_layers + 1), [np.exp(l["logprob"]) for l in c["layers"]], color=color, lw=2,
                         label=f"{answer} → {c['token_text']!r}")
             ax.set_yscale("log")
             ax.set_ylim(1e-10, 1)
-            ax.set_xticks([1, 4, 8, 12, 16, 20, 24])
+            ax.set_xticks(layer_ticks(n_layers))
             ax.set_xlabel("Layer")
             ax.set_ylabel("Vocabulary probability (log scale)")
             ax.set_title(textwrap.fill(prompts[qid + "__" + variant], 62), fontsize=9, pad=30)
@@ -105,6 +121,7 @@ def competing_plot(data, prompts, out):
 
 
 def patch_plots(data, out, heatmap_page_size=None):
+    n_layers = layer_count(data)
     records = sorted(data["patches"], key=lambda r: r["pair_id"])
     if not records:
         return
@@ -115,7 +132,7 @@ def patch_plots(data, out, heatmap_page_size=None):
     matrix = {}
     for c in DISPLAY:
         hit = "top_is_wrong" if c in ["reverse", "unrelated_correct"] else "top_is_correct"
-        matrix[c] = np.array([[np.mean([s[hit] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] == l]) for l in range(1, 25)] for q in qids])
+        matrix[c] = np.array([[np.mean([s[hit] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] == l]) for l in range(1, n_layers + 1)] for q in qids])
     page_size = heatmap_page_size or len(qids)
     for offset in range(0, len(qids), page_size):
         page_ids = qids[offset:offset + page_size]
@@ -125,18 +142,18 @@ def patch_plots(data, out, heatmap_page_size=None):
         for ax, c in zip(axes.flat, matrix):
             im = ax.imshow(matrix[c][offset:offset + page_size], aspect="auto", vmin=0, vmax=1, cmap="viridis", interpolation="nearest")
             ax.set(yticks=range(len(page_ids)), yticklabels=[f"{q} ({len(groups[q])} pairs)" for q in page_ids],
-                   xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24], xlabel="Patched layer", title=titles[c])
-            ax.axvline(22.5, color="white", ls="--", lw=1.5)
+                   xticks=[n - 1 for n in layer_ticks(n_layers, penultimate=True)], xticklabels=layer_ticks(n_layers, penultimate=True), xlabel="Patched layer", title=titles[c])
+            ax.axvline(n_layers - 1.5, color="white", ls="--", lw=1.5)
         fig.colorbar(im, ax=axes.ravel().tolist(), label="Fraction of pairs selecting target token", shrink=.65)
         page_note = f" · page {offset // page_size + 1}/{(len(qids) + page_size - 1) // page_size}" if len(qids) > page_size else ""
-        fig.suptitle(f"Causal residual patching · study total: {len(records)} pairs / {len(qids)} questions{page_note}\nLayer 24 copies donor readout; interpret layers 1–23" if heatmap_page_size else f"Causal residual patching · {len(records)} pairs / {len(qids)} questions\nLayer 24 copies donor readout; interpret layers 1–23", fontsize=15)
+        fig.suptitle(f"Causal residual patching · study total: {len(records)} pairs / {len(qids)} questions{page_note}\nLayer {n_layers} copies donor readout; interpret layers 1–{n_layers - 1}" if heatmap_page_size else f"Causal residual patching · {len(records)} pairs / {len(qids)} questions\nLayer {n_layers} copies donor readout; interpret layers 1–{n_layers - 1}", fontsize=15)
         save(fig, out, "patching_heatmaps.png" if len(qids) <= page_size else f"heatmaps/page_{offset // page_size + 1:02d}.png", 170)
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), constrained_layout=True)
     for ax, conds, title in [(axes[0], ["repair", "unrelated_wrong"], "Repair: correct token selected"), (axes[1], ["reverse", "unrelated_correct"], "Reverse: wrong token selected")]:
         for c, color, ls in zip(conds, [GREEN if conds[0] == "repair" else "#b2182b", "#777"], ["-", "--"]):
-            ax.plot(range(1, 25), matrix[c].mean(axis=0), color=color, ls=ls, lw=2, label=DISPLAY[c])
-        ax.axvspan(23.5, 24.5, color="0.9")
-        ax.set(title=title, xlabel="Patched layer", ylabel="Mean within-question fraction", ylim=(-.02, 1.02), xticks=[1, 4, 8, 12, 16, 20, 23, 24])
+            ax.plot(range(1, n_layers + 1), matrix[c].mean(axis=0), color=color, ls=ls, lw=2, label=DISPLAY[c])
+        ax.axvspan(n_layers - .5, n_layers + .5, color="0.9")
+        ax.set(title=title, xlabel="Patched layer", ylabel="Mean within-question fraction", ylim=(-.02, 1.02), xticks=layer_ticks(n_layers, penultimate=True))
         ax.legend()
         ax.grid(alpha=.15)
     fig.suptitle("Question-balanced rates · shaded endpoint is direct donor-readout replacement")
@@ -150,9 +167,9 @@ def patch_plots(data, out, heatmap_page_size=None):
                 part = sorted((s for s in r["sweeps"] if s["condition"] == c), key=lambda s: s["layer"])
                 values.append([1 if s["continuation"]["correct_piano_answer"] else -1 if s["continuation"]["wrong_trumpet_answer"] else 0 for s in part])
             ax.imshow(values, aspect="auto", vmin=-1, vmax=1, cmap="RdYlGn", interpolation="nearest")
-            ax.axvline(22.5, color="black", ls="--", lw=1)
+            ax.axvline(n_layers - 1.5, color="black", ls="--", lw=1)
             ax.set(title=DISPLAY[c], yticks=range(len(piano)), yticklabels=[r["wrong_variant"] for r in piano], xlabel="Patched layer",
-                   xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24])
+                   xticks=[n - 1 for n in layer_ticks(n_layers, penultimate=True)], xticklabels=layer_ticks(n_layers, penultimate=True))
         fig.suptitle("Piano/trumpet: complete greedy continuations after a one-time patch\nGreen = Piano; red = trumpet; yellow = other answer · row labels identify each incorrect paraphrase")
         save(fig, out, "piano_full_answers.png", 180)
 
@@ -161,20 +178,21 @@ def adjacent_panel(ax, values, control, title, show_control=True):
     # Preserve the framed axes used by the original adjacent-layer figures.
     ax.spines["top"].set_visible(True)
     ax.spines["right"].set_visible(True)
-    layers = np.arange(2, 24)
+    layers = np.arange(2, len(values) + 2)
     ax.bar(layers, values, color=[GREEN if v >= 0 else "#bd3344" for v in values], alpha=.85, label="Same-question patch")
     if show_control:
         ax.plot(layers, control, color="#555", ls="--", lw=1.3, marker=".", label="Different-question patch")
     j = int(np.argmax(np.abs(values)))
     ax.scatter([j + 2], [values[j]], s=140, marker="*", color="#e1a112", edgecolor="black", zorder=4)
     ax.set(title=title + f"\nLargest step: {j+1} → {j+2} ({values[j]:+.3f})", xlabel="Patch moved from layer L−1 to layer L",
-           ylabel="Change in final correct-minus-wrong score", xticks=[2, 4, 8, 12, 16, 20, 23])
+           ylabel="Change in final correct-minus-wrong score", xticks=layer_ticks(len(values) + 1, start=2))
     ax.axhline(0, color="black", lw=.7)
     ax.grid(axis="y", alpha=.15)
     ax.legend(fontsize=8)
 
 
 def adjacent_plots(data, prompts, out, heatmap_page_size=None):
+    n_layers = layer_count(data)
     records = sorted(data["patches"], key=lambda r: r["pair_id"])
     if not records:
         return
@@ -190,7 +208,7 @@ def adjacent_plots(data, prompts, out, heatmap_page_size=None):
         values = []
         for q in qids:
             part = sorted(means[q, c], key=lambda r: r["layer"])
-            require([r["layer"] for r in part] == list(range(2, 24)), "Expected adjacent steps 1→2 through 22→23 for each question and condition.")
+            require([r["layer"] for r in part] == list(range(2, n_layers)), "Expected every adjacent nonterminal step for each question and condition.")
             values.append([r["mean_margin_jump"] for r in part])
         qm[c] = np.array(values)
         require(np.isfinite(qm[c]).all(), "Nonfinite adjacent-layer means.")
@@ -201,7 +219,7 @@ def adjacent_plots(data, prompts, out, heatmap_page_size=None):
     adjacent_panel(axes[0], aggregate["repair"], aggregate["unrelated_wrong"], "Repair: does the next patch site help more?")
     adjacent_panel(axes[1], aggregate["reverse"], aggregate["unrelated_correct"], "Reverse: does the next patch site hurt more?")
     fig.suptitle("Where does the patching effect change most?\nGreen = shift toward correct; red = shift toward wrong · each question has equal weight", fontsize=13)
-    fig.supxlabel("Each bar compares TWO separate patched runs. It is not the logit-lens change inside one forward pass. Layer 24 is excluded.", fontsize=9)
+    fig.supxlabel(f"Each bar compares TWO separate patched runs. It is not the logit-lens change inside one forward pass. Layer {n_layers} is excluded.", fontsize=9)
     save(fig, out, "adjacent_layer_jumps.png", 180)
 
     limit = max(np.max(np.abs(qm["repair"])), np.max(np.abs(qm["reverse"])))
@@ -213,8 +231,8 @@ def adjacent_plots(data, prompts, out, heatmap_page_size=None):
             ax.spines["top"].set_visible(True)
             ax.spines["right"].set_visible(True)
             im = ax.imshow(qm[c][offset:offset + page_size], aspect="auto", cmap="RdYlGn", vmin=-limit, vmax=limit, interpolation="nearest")
-            ax.set(title=title, yticks=range(len(page_ids)), yticklabels=page_ids, xticks=[0, 2, 6, 10, 14, 18, 21],
-                   xticklabels=[2, 4, 8, 12, 16, 20, 23], xlabel="Later patch layer L (compared with L−1)")
+            ax.set(title=title, yticks=range(len(page_ids)), yticklabels=page_ids, xticks=[n - 2 for n in layer_ticks(n_layers - 1, start=2)],
+                   xticklabels=layer_ticks(n_layers - 1, start=2), xlabel="Later patch layer L (compared with L−1)")
             for i in range(len(page_ids)):
                 j = int(np.argmax(np.abs(qm[c][offset + i])))
                 ax.scatter(j, i, marker="*", s=85, color="#222", edgecolor="white", lw=.6)
@@ -229,7 +247,7 @@ def adjacent_plots(data, prompts, out, heatmap_page_size=None):
         adjacent_panel(axes[1], qm["reverse"][i], qm["unrelated_correct"][i], "Reverse: wrong donor → correct run", False)
         question = prompts[groups[q][0]["wrong_key"]]
         fig.suptitle(q + " · adjacent patch-site changes\n" + textwrap.fill(question, 130), fontsize=10)
-        fig.supxlabel("Mean within this question; relevant donors only. Green = toward correct; red = toward wrong. Layer 24 excluded. Control values are in the table and CSV.", fontsize=9)
+        fig.supxlabel(f"Mean within this question; relevant donors only. Green = toward correct; red = toward wrong. Layer {n_layers} excluded. Control values are in the table and CSV.", fontsize=9)
         save(fig, out / "questions", q + "_adjacent.png", 170)
 
 

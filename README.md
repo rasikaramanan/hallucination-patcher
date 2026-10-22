@@ -8,6 +8,10 @@ The original mechanistic study evaluates Qwen3.5-0.8B on 100 fixed TriviaQA ques
 
 Start with [the results guide](reference/README.md). The [2,000-question results](reference/answer_eval_2000_20261021/README.md) contain figures, summary tables, and an [answer-level CSV](reference/answer_eval_2000_20261021/numerical/answers.csv) with all 12,000 outputs and scores. Send that dated folder for a results-only handoff; share the repository for code, frozen inputs, and rerun commands.
 
+The separate [Gemma 3 1B results](reference/answer_eval_gemma3_1b_2000_20261022/README.md) repeat the evaluation on the same 2,000 questions and 12,000 wordings. Strict exact-match accuracy is **17.908% (2,149/12,000)**, compared with **12.125% (1,455/12,000)** for the saved Qwen run. The paired difference is **+5.78 percentage points**, with a 95% question-level bootstrap interval of **+4.54 to +7.05 points**. Gemma has 429 mixed-correctness groups versus Qwen's 303. See the [comparison figure](reference/answer_eval_gemma3_1b_2000_20261022/comparison/comparison.png) and [metric table](reference/answer_eval_gemma3_1b_2000_20261022/comparison/comparison.csv). This compares Gemma/CUDA with Qwen/MLX; both model and backend differ.
+
+The completed Gemma mechanistic run contains **312,000 layer observations** and **258,804 interventions across 1,659 eligible pairs from 263 questions**. All 86,268 no-op interventions preserve the baseline logits exactly; endpoint and cache checks also pass. Across nonterminal layers, the question-balanced correct-token hit rate is 41.92% for repair versus 5.40% for unrelated donors; the wrong-token hit rate is 34.63% for reverse patching versus 3.55% for unrelated donors. These measure the selected divergent token, not full-answer correctness. See the [mechanistic summary](reference/answer_eval_gemma3_1b_2000_20261022/numerical/mechanistic_summary.json); layer 26 is excluded from these rates.
+
 Published results retain concise experimental settings, seeds, pair selections, and review decisions. File-hash inventories and validation logs stay in gitignored `runs/`. Response-bound review identities remain because they prevent reusing a judgment for a changed answer. Seeds reproduce sampling and random choices; model/library versions and hardware can still affect generated answers.
 
 ## Quick start: reproduce the reference figures
@@ -108,6 +112,119 @@ python scripts/finalize_expansion.py --check
 The second command uses only the standard library. It checks exact original-record prefix hashes, saved ID coverage, answer-free inputs, independent review coverage and hashes, five distinct nonempty variants per new question, corrections, and exact assembly of the final paraphrases. It does not call a model or regenerate text. Without `--check`, it validates the assembled records and rebuilds the current metadata from the archived generation/review records. The original manifest and quality flags are archived as `legacy_manifest.json` and `legacy_quality_flags.json` under `runs/expansion_2000/`. Reference analysis does not depend on the ignored archive: it validates the frozen datasets, response-bound judgments, coverage, and published summary values. The original reference measurements are retained; their model and patching settings are in `reference/experiment_settings.json`.
 
 ## Run the model pipeline
+
+### Gemma 3 1B: full 2,000-question CUDA experiment
+
+The expanded workflow also supports the original, **unquantized BF16**
+`google/gemma-3-1b-it` checkpoint, pinned to revision
+`dcc83ea841ab6100d6b47a070329e1ba4cf78752`. It requires Linux, a BF16-capable
+NVIDIA GPU, and a driver compatible with the locked CUDA 13.0 environment.
+The commands below have no cloud-provider dependency. Accept the model's
+Hugging Face access terms and authenticate before downloading.
+
+Gemma uses 26 layers and 1,152 residual channels. Its pinned native chat template
+places the unchanged short-answer instruction at the start of the first user
+turn. Generation remains greedy, seed 42, batch size 1, maximum 48 generated
+tokens and 1,024 prompt tokens, with no truncation. Stop IDs are 1 and 106;
+the checkpoint's sampling defaults are not used. Gemma has no thinking-mode
+switch, recorded as `null` rather than passing a Qwen-only template option.
+Model/template hashes, architecture, package versions, precision, and hardware
+are recorded with every run. The existing Qwen defaults remain available.
+
+```bash
+uv sync --locked --extra cuda
+uv run --no-sync python scripts/download_model.py \
+  --model-id google/gemma-3-1b-it --out models/gemma-3-1b-it
+uv run --no-sync python scripts/check_backend.py \
+  --backend cuda --model models/gemma-3-1b-it
+
+uv run --no-sync python scripts/infer_answers.py \
+  --backend cuda --model models/gemma-3-1b-it \
+  --question-ids bb_6860,jp_3598 --out runs/answer_eval_gemma3_1b_2000_new/smoke
+uv run --no-sync python scripts/capture_answers.py \
+  --backend cuda --model models/gemma-3-1b-it \
+  --answers runs/answer_eval_gemma3_1b_2000_new/smoke \
+  --out runs/answer_eval_gemma3_1b_2000_new/smoke_capture
+
+uv run --no-sync python scripts/infer_answers.py \
+  --backend cuda --model models/gemma-3-1b-it \
+  --out runs/answer_eval_gemma3_1b_2000_new/full
+uv run --no-sync python scripts/summarize_answers.py \
+  --run runs/answer_eval_gemma3_1b_2000_new/full
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --run runs/answer_eval_gemma3_1b_2000_new/mechanistic --stage review-template
+```
+
+Review every group in `mechanistic/review_responses.jsonl` against the frozen
+questions and aliases. Copy `review_template.json` to `review_notes.json`,
+record conservative `group_exclusions` (ID to reason) and `response_exclusions`
+(ID to excluded variant IDs), and remove each ID from `pending_question_ids`
+only after inspection. Preserve response identities and the question-file hash.
+Review is solely for patch eligibility; automated accuracy labels stay fixed.
+Never reuse Qwen's eligibility decisions for Gemma responses.
+
+```bash
+uv run --no-sync python scripts/capture_answers.py \
+  --backend cuda --model models/gemma-3-1b-it \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --out runs/answer_eval_gemma3_1b_2000_new/mechanistic
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --run runs/answer_eval_gemma3_1b_2000_new/mechanistic --stage prepare \
+  --review runs/answer_eval_gemma3_1b_2000_new/mechanistic/review_notes.json
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --run runs/answer_eval_gemma3_1b_2000_new/mechanistic --stage candidates \
+  --backend cuda --model models/gemma-3-1b-it
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --run runs/answer_eval_gemma3_1b_2000_new/mechanistic --stage patch \
+  --backend cuda --model models/gemma-3-1b-it --limit-pairs 10
+# Repeat the preceding command without --limit-pairs to finish all selected pairs.
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --run runs/answer_eval_gemma3_1b_2000_new/mechanistic --stage summarize
+uv run --no-sync python scripts/compare_models.py \
+  --baseline reference/answer_eval_2000_20261021 \
+  --candidate runs/answer_eval_gemma3_1b_2000_new/full \
+  --out runs/answer_eval_gemma3_1b_2000_new/comparison
+mkdir -p reference/answer_eval_gemma3_1b_2000_new
+cp -R runs/answer_eval_gemma3_1b_2000_new/comparison reference/answer_eval_gemma3_1b_2000_new/
+uv run --no-sync python scripts/plot_expansion.py \
+  --answers runs/answer_eval_gemma3_1b_2000_new/full \
+  --run runs/answer_eval_gemma3_1b_2000_new/mechanistic \
+  --out reference/answer_eval_gemma3_1b_2000_new --stage all
+```
+
+The full run has 12,000 answers and 312,000 layer observations. Each selected
+pair has 156 interventions (six conditions × 26 layers). Layer 26 is the
+direct-readout endpoint and is excluded from peaks and nonterminal rates.
+Gemma tables use `before_endpoint` / `at_some_nonterminal_layer` metric names;
+legacy Qwen tables retain their published `before24` / `1_to_23` names.
+Selective-channel patching remains restricted to the original Qwen study.
+
+For parallel patching, run the `--stage patch` command on separate GPUs with
+the same shared run directory and `--num-shards 4 --shard-index N`, once for
+each `N` from 0 through 3. Each worker gets a disjoint, deterministic slice
+of the full pair selection; donors, layer sweeps, and controls are unchanged.
+Never run two workers for the same shard simultaneously. After all workers
+finish, run `expand_mechanistic.py` with the same `--answers` and `--run`
+arguments and `--stage collect-patches` before summarizing. Collection rejects
+missing pairs and records belonging to a different selection. The ordinary
+single-worker command above needs no collection step.
+
+The comparison joins identical questions and wordings, resampling all six
+wordings together with 2,000 paired bootstrap draws and seed 42. It compares
+the saved **Qwen/MLX** run with **Gemma/CUDA**, so both model and backend differ.
+Token IDs and layer numbers are model-specific, and mechanistic pair selections
+can cover different questions. Raw outputs and checkpoints stay in ignored
+`runs/`; publish the new gallery separately from Qwen's saved results.
+
+CPU regression checks: `uv run --no-sync python -m unittest discover -s tests -v`.
+Runs resume only with matching code, inputs, configuration, and hardware.
+
+### Original Qwen setup
 
 Choose one backend in a clean uv environment. Both use the original, unquantized checkpoint and tokenizer from [Qwen/Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B), revision:
 

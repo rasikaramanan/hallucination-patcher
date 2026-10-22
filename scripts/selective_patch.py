@@ -96,6 +96,8 @@ def main():
     selection = read_json(run / "pair_selection.json")
     require((run / "patch_manifest.json").exists(), "Run whole-layer patch.py before selective patching.")
     backend = load_backend(args.backend, args.model)
+    require(backend.n_layers == 24 and backend.hidden_size == HIDDEN_SIZE,
+            "Selective-channel patching is currently restricted to the original Qwen study.")
     check_run(run, backend)
     records = {key(r): r for r in rows}
     whole = {r["pair_id"]: r for r in read_jsonl(run / "patches.jsonl")} if (run / "patches.jsonl").exists() else {}

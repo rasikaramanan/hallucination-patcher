@@ -13,7 +13,7 @@ def peak(values, absolute=False):
     return {"previous_layer": i + 1, "layer": i + 2, "jump": float(values[i])}
 
 
-def adjacent_changes(records):
+def adjacent_changes(records, n_layers=24):
     rows, lookup, groups = [], {}, defaultdict(list)
     for r in records:
         groups[r["question_id"]].append(r)
@@ -31,11 +31,11 @@ def adjacent_changes(records):
                              "wrong_logit_jump": wrong, "margin_jump": margin, "absolute_margin_jump": abs(margin),
                              "correct_probability_jump": cur["correct_probability"] - prev["correct_probability"],
                              "previous_top_token": prev["top_token_text"], "current_top_token": cur["top_token_text"],
-                             "current_top_is_correct": cur["top_is_correct"], "ranked": cur["layer"] < 24})
+                             "current_top_is_correct": cur["top_is_correct"], "ranked": cur["layer"] < n_layers})
                 jumps.append(margin)
-            lookup[r["pair_id"], condition] = np.array(jumps[:22])
+            lookup[r["pair_id"], condition] = np.array(jumps[:n_layers - 2])
     if not records:
-        return rows, [], [], {}, {}
+        return rows, [], [], {}, []
     qids = sorted(groups)
     # Difference first within a fixed pair, then mean within question, then
     # equal question weighting. Layer 24 never enters peak searches.
@@ -51,8 +51,8 @@ def adjacent_changes(records):
             j = largest["layer"] - 2
             best = [peak(lookup[r["pair_id"], c], True)["layer"] for r in groups[q]]
             raw = [r for r in rows if r["question_id"] == q and r["condition"] == c and r["ranked"]]
-            good = [np.mean([r["correct_logit_jump"] for r in raw if r["layer"] == l]) for l in range(2, 24)]
-            bad = [np.mean([r["wrong_logit_jump"] for r in raw if r["layer"] == l]) for l in range(2, 24)]
+            good = [np.mean([r["correct_logit_jump"] for r in raw if r["layer"] == l]) for l in range(2, n_layers)]
+            bad = [np.mean([r["wrong_logit_jump"] for r in raw if r["layer"] == l]) for l in range(2, n_layers)]
             ranking.append({"question_id": q, "condition": c, "n_pairs": len(groups[q]),
                             "largest_absolute_jump_previous_layer": largest["previous_layer"],
                             "largest_absolute_jump_layer": largest["layer"], "signed_margin_jump": largest["jump"],
@@ -73,18 +73,18 @@ def adjacent_changes(records):
                "reverse_largest_negative_jump": {**peak(-aggregate["reverse"]), "jump": -peak(-aggregate["reverse"])["jump"]},
                "per_question_rankings": ranking}
     means = [{"question_id": q, "condition": c, "previous_layer": l - 1, "layer": l,
-              "mean_margin_jump": float(qm[c][i, l - 2])} for i, q in enumerate(qids) for c in CONDITIONS for l in range(2, 24)]
+              "mean_margin_jump": float(qm[c][i, l - 2])} for i, q in enumerate(qids) for c in CONDITIONS for l in range(2, n_layers)]
     return rows, ranking, pairs, summary, means
 
 
-def patch_summary(records, selection):
+def patch_summary(records, selection, n_layers=24):
     require({r["pair_id"] for r in records} == {r["pair_id"] for r in selection["pairs"]}, "Complete all selected patch pairs before summarizing.")
     require(len({r["pair_id"] for r in records}) == len(records) == selection["n_pairs"], "Pair coverage mismatch.")
     groups = defaultdict(list)
     pair_rows, flat = [], []
     for r in records:
         groups[r["question_id"]].append(r)
-        require(len(r["sweeps"]) == 144 and {(s["condition"], s["layer"]) for s in r["sweeps"]} == {(c, l) for c in CONDITIONS for l in range(1, 25)}, "Incomplete patch grid.")
+        require(len(r["sweeps"]) == len(CONDITIONS) * n_layers and {(s["condition"], s["layer"]) for s in r["sweeps"]} == {(c, l) for c in CONDITIONS for l in range(1, n_layers + 1)}, "Incomplete patch grid.")
         require(all(r["validation"][k] == 0 for k in ["max_noop_logit_error", "max_endpoint_donor_error", "max_full_vs_suffix_error"]) and r["validation"]["cache_immutable"], "Patch validation failed.")
         for s in r["sweeps"]:
             require(abs(s["margin"] - (s["correct_logit"] - s["wrong_logit"])) < 1e-6, "Incorrect margin.")
@@ -97,13 +97,13 @@ def patch_summary(records, selection):
         row = {"pair_id": r["pair_id"], "question_id": r["question_id"]}
         for c, hit in [("repair", "top_is_correct"), ("reverse", "top_is_wrong"),
                        ("unrelated_wrong", "top_is_correct"), ("unrelated_correct", "top_is_wrong")]:
-            layers = [s["layer"] for s in r["sweeps"] if s["condition"] == c and s["layer"] < 24 and s[hit]]
+            layers = [s["layer"] for s in r["sweeps"] if s["condition"] == c and s["layer"] < n_layers and s[hit]]
             row[c + "_layers_before24"] = ";".join(map(str, layers))
             row[c + "_any_before24"] = bool(layers)
         pair_rows.append(row)
-    before = [s for r in records for s in r["sweeps"] if s["layer"] < 24]
-    summary = {"n_question_groups": len(groups), "n_pairs": len(records), "n_layers": 24, "conditions": CONDITIONS,
-               "total_interventions": len(flat), "no_op_interventions": len(records) * 48,
+    before = [s for r in records for s in r["sweeps"] if s["layer"] < n_layers]
+    summary = {"n_question_groups": len(groups), "n_pairs": len(records), "n_layers": n_layers, "conditions": CONDITIONS,
+               "total_interventions": len(flat), "no_op_interventions": len(records) * 2 * n_layers,
                "max_noop_logit_error": max((r["validation"]["max_noop_logit_error"] for r in records), default=0),
                "pairs_repaired_at_some_layer_1_to_23": sum(r["repair_any_before24"] for r in pair_rows),
                "pairs_reversed_at_some_layer_1_to_23": sum(r["reverse_any_before24"] for r in pair_rows),
@@ -119,15 +119,20 @@ def patch_summary(records, selection):
     rates = []
     for c, hit in [("repair", "top_is_correct"), ("reverse", "top_is_wrong"), ("unrelated_wrong", "top_is_correct"), ("unrelated_correct", "top_is_wrong")]:
         part = [s for s in before if s["condition"] == c]
-        qmeans = [np.mean([s[hit] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] < 24]) for q in sorted(groups)]
+        qmeans = [np.mean([s[hit] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] < n_layers]) for q in sorted(groups)]
         summary["nonterminal_intervention_rates"][c] = {"target_token_hits": sum(s[hit] for s in part), "interventions": len(part),
                  "pair_weighted_rate": float(np.mean([s[hit] for s in part])) if part else None,
                  "question_balanced_rate": float(np.mean(qmeans)) if qmeans else None}
     for q in sorted(groups):
-        for layer in range(1, 25):
+        for layer in range(1, n_layers + 1):
             rates.append({"question_id": q, "n_pairs": len(groups[q]), "layer": layer,
                           **{c + "_target_token_rate": float(np.mean([s["top_is_wrong" if c in ["reverse", "unrelated_correct"] else "top_is_correct"] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] == layer]))
                              for c in ["repair", "reverse", "unrelated_wrong", "unrelated_correct"]}})
+    if n_layers != 24:
+        def renamed(name):
+            return name.replace("before24", "before_endpoint").replace("at_some_layer_1_to_23", "at_some_nonterminal_layer")
+        pair_rows = [{renamed(k): v for k, v in row.items()} for row in pair_rows]
+        summary = {renamed(k): v for k, v in summary.items()}
     return summary, pair_rows, flat, rates
 
 

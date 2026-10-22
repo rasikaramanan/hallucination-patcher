@@ -38,7 +38,7 @@ def main():
     records.mkdir(parents=True, exist_ok=True)
     write_jsonl(input_dir / 'questions.jsonl', [questions[qid] for qid in ids])
     write_jsonl(input_dir / 'prompts.jsonl', prompts)
-    encoded = [prompt_ids(backend.tokenizer, r['question']) for r in prompts]
+    encoded = [prompt_ids(backend.tokenizer, r['question'], backend.profile) for r in prompts]
     all_rows = []
     start = time.monotonic()
     generated = 0

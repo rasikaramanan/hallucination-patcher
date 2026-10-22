@@ -96,11 +96,32 @@ def main():
     selection = select_pairs(rows, groups, specs, backend.eos)
     bind_manifest(run / "pair_selection.json", selection)
     bind_manifest(run / "patch_manifest.json", {"selection_sha256": sha(run / "pair_selection.json"),
-                  "run_manifest_sha256": sha(run / "run_manifest.json"), "conditions": CONDITIONS, "layers": 24})
+                  "run_manifest_sha256": sha(run / "run_manifest.json"), "conditions": CONDITIONS, "layers": backend.n_layers})
     run_patches(backend, rows, selection, run, args.limit_pairs)
 
 
-def run_patches(backend, rows, selection, run, limit_pairs=None):
+def pairs_for_shard(pairs, shard_index=0, num_shards=1):
+    require(num_shards > 0 and 0 <= shard_index < num_shards, 'Invalid patch shard index/count.')
+    return pairs[shard_index::num_shards]
+
+
+def collect_patches(run, selection, require_complete=True):
+    pairs = selection['pairs']
+    require(len(pairs) == selection['n_pairs'] == len({p['pair_id'] for p in pairs}), 'Invalid pair coverage.')
+    completed = []
+    for pair in pairs:
+        path = run / 'patch_records' / (pair['pair_id'] + '.json')
+        if not path.exists():
+            require(not require_complete, f'Missing patch pair: {pair["pair_id"]}')
+            continue
+        record = read_json(path)
+        require(all(record[k] == v for k, v in pair.items()), f'Patch record belongs to another selection: {pair["pair_id"]}')
+        completed.append(record)
+    write_jsonl(run / 'patches.jsonl', completed)
+    print(f'Saved {len(completed)}/{len(pairs)} pairs. Full summaries require the complete selection.', flush=True)
+
+
+def run_patches(backend, rows, selection, run, limit_pairs=None, shard_index=0, num_shards=1):
     """Execute a bound selection; reused by the explicitly EM-scored expansion."""
     records = {key(r): r for r in rows}
     cache = OrderedDict()
@@ -120,7 +141,8 @@ def run_patches(backend, rows, selection, run, limit_pairs=None):
         return cache[cache_key]
     folder = run / "patch_records"
     folder.mkdir(exist_ok=True)
-    for pair in selection["pairs"][:limit_pairs]:
+    assigned = pairs_for_shard(selection['pairs'], shard_index, num_shards)
+    for pair in assigned[:limit_pairs]:
         path = folder / (pair["pair_id"] + ".json")
         if path.exists():
             continue
@@ -134,7 +156,7 @@ def run_patches(backend, rows, selection, run, limit_pairs=None):
         settings = [("repair", b, g, bm), ("reverse", g, b, gm), ("noop_wrong", b, b, bm),
                     ("noop_correct", g, g, gm), ("unrelated_wrong", b, u, bm), ("unrelated_correct", g, u, gm)]
         sweeps = []
-        for layer in range(1, 25):
+        for layer in range(1, backend.n_layers + 1):
             for condition, target, donor, target_metrics in settings:
                 state = donor["states"][layer - 1]
                 logits = backend.suffix(target, state, layer)
@@ -142,7 +164,7 @@ def run_patches(backend, rows, selection, run, limit_pairs=None):
                 row = {"condition": condition, "layer": layer, **m, "delta_margin": m["margin"] - target_metrics["margin"]}
                 if condition.startswith("noop"):
                     require(backend.error(logits, target["logits"]) == 0, "No-op changed full-vocabulary logits.")
-                if layer == 24:
+                if layer == backend.n_layers:
                     require(backend.error(logits, donor["logits"]) == 0, "Endpoint differs from direct donor readout.")
                 if pair["question_id"] == "bb_6860":
                     full, post_cache = backend.full_patch(target, state, layer)
@@ -161,9 +183,17 @@ def run_patches(backend, rows, selection, run, limit_pairs=None):
                                   "max_full_vs_suffix_error": 0.0, "cache_immutable": True}, "sweeps": sweeps})
         backend.clear()
         print(f"Patched {pair['pair_id']}", flush=True)
-    completed = [read_json(folder / (p["pair_id"] + ".json")) for p in selection["pairs"] if (folder / (p["pair_id"] + ".json")).exists()]
-    write_jsonl(run / "patches.jsonl", completed)
-    print(f"Saved {len(completed)}/{len(selection['pairs'])} pairs. Full summaries require the complete selection.")
+    if num_shards == 1:
+        collect_patches(run, selection, require_complete=False)
+    else:
+        # Workers write disjoint pair files. Only the separate collection step
+        # writes the shared aggregate, after all workers have completed.
+        completed = [p['pair_id'] for p in assigned if (folder / (p['pair_id'] + '.json')).exists()]
+        write_json(run / 'patch_shards' / f'{shard_index}.json', {
+            'shard_index': shard_index, 'num_shards': num_shards,
+            'assigned_pair_ids': [p['pair_id'] for p in assigned], 'completed_pair_ids': completed,
+            'selection_sha256': sha(run / 'pair_selection.json')})
+        print(f'Shard {shard_index}/{num_shards}: saved {len(completed)}/{len(assigned)} pairs.', flush=True)
 
 
 if __name__ == "__main__":
