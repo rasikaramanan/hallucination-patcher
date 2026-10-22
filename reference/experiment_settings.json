@@ -1,0 +1,59 @@
+{
+  "inference": {
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "packages": {
+      "mlx": "0.32.4",
+      "mlx-lm": "0.32.0",
+      "transformers": "5.20.0",
+      "numpy": "2.5.4"
+    },
+    "system_prompt": "Answer the trivia question with only the short answer. Do not explain.",
+    "enable_thinking": false,
+    "temperature": 0,
+    "generation_seed": 42,
+    "max_new_tokens": 48,
+    "max_prompt_tokens": 1024,
+    "batch_size": 1,
+    "weight_dtype": "bfloat16",
+    "n_layers": 24,
+    "capture_position": "After each complete block at the final prompt token; prefix prefill then single-token cached execution, matching generation.",
+    "readout": "original final RMSNorm and tied unembedding; BF16 projection per position; float32 softmax",
+    "layer_numbering": "one-based; after complete block before final normalization"
+  },
+  "patching": {
+    "model_id": "Qwen/Qwen3.5-0.8B",
+    "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+    "packages": {
+      "mlx": "0.32.4",
+      "mlx-lm": "0.32.0",
+      "numpy": "2.5.4"
+    },
+    "conditions": [
+      "repair",
+      "reverse",
+      "noop_wrong",
+      "noop_correct",
+      "unrelated_wrong",
+      "unrelated_correct"
+    ],
+    "layers": 24,
+    "precision": "BF16 model, float32 probability readout",
+    "site": "Residual after complete block, at final token of prompt plus common answer prefix",
+    "intervention": "Replace one residual with donor residual. Recompute all downstream blocks with target's own prefix KV/recurrent caches. Weights unchanged.",
+    "primary_metric": "Patched correct-minus-wrong token logit margin minus target baseline margin",
+    "secondary_metric": "Whether the correct/wrong candidate is the global greedy top token",
+    "full_generation_scope": "Piano/trumpet pairs only, all conditions and layers, one-time patch then unpatched greedy continuation; up to 24 more tokens",
+    "no_op_validation": "All 24 layers, both directions, exact full vocabulary logits",
+    "endpoint_caveat": "Layer 24 replaces the final residual and must reproduce donor logits; exclude from primary repair summaries.",
+    "unrelated_control_limitation": "One length-near unrelated donor per pair; descriptive control, not a donor-population significance test.",
+    "inference_limitation": "Pair observations share questions and variants. No independence or held-out significance claims. Complete-answer correctness is not inferred from token flips."
+  },
+  "sampling": {
+    "dataset_sample_seed": 20261015,
+    "evaluation_sample_seed": 42,
+    "n_evaluated_questions": 100,
+    "n_evaluated_prompts": 600,
+    "pair_selection_seed": 42
+  }
+}

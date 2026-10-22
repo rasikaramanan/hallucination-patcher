@@ -4,7 +4,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 import numpy as np
 from common import (CONDITIONS, ROOT, STYLES, frozen_inputs, key, output_dir, read_csv, read_json,
-                    read_jsonl, require, responses, sha, verify_reference, write_csv, write_json)
+                    read_jsonl, require, responses, sha, write_csv, write_json)
 from score import group_rows, reviewed_run, score_rows
 
 
@@ -215,10 +215,10 @@ def main():
     args = p.parse_args()
     source, out = Path(args.input).resolve(), output_dir(args.out)
     require(source != out, "Use a separate analysis directory.")
-    questions, _ = frozen_inputs()
+    questions, prompts = frozen_inputs()
     if source == ROOT / "reference":
-        verify_reference()
         rows = responses(source)
+        require({key(r) for r in rows} == {key(r) for r in prompts}, "Reference response coverage mismatch.")
         annotations = {key(r): r for r in read_jsonl(ROOT / "annotations/correctness.jsonl")}
         rows, pending = score_rows(rows, annotations, questions)
         require(not pending, "Reference annotations do not match responses.")

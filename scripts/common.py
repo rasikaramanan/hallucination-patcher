@@ -146,15 +146,6 @@ def legacy_input_sha(name):
     return sha(ROOT / "data" / name)
 
 
-def verify_reference():
-    manifest = read_json(ROOT / "reference/manifest.json")
-    for name, digest in manifest["artifact_sha256"].items():
-        require(sha(ROOT / name) == digest, f"Reference input changed: {name}")
-    for name in ["questions_500.jsonl", "paraphrases_2500.jsonl"]:
-        digest = manifest["original_data_artifact_sha256"]["data/" + name]
-        require(legacy_input_sha(name) == digest, f"Original reference records changed: {name}")
-
-
 def responses(run):
     rows = read_jsonl(Path(run) / "responses.jsonl")
     require(len({key(r) for r in rows}) == len(rows), "Duplicate responses.")

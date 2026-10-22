@@ -2,7 +2,13 @@
 
 How can five paraphrases of the same trivia question produce different answers, and how does transferring a residual activation between those runs change the decision?
 
-This study evaluates Qwen3.5-0.8B on 100 fixed TriviaQA question groups: the original question and five frozen paraphrases per group, for 600 prompts. It combines ordinary answer scoring, standard logit lens across all 24 blocks, correct/wrong candidate-token comparisons, and controlled activation patching. A later stage copies only a subset of residual channels, to test whether a small part of a layer is enough to change the answer. The released dataset is the starting input. No paraphrase-generation service or workflow is needed.
+The original mechanistic study evaluates Qwen3.5-0.8B on 100 fixed TriviaQA question groups: the original question and five frozen paraphrases per group, for 600 prompts. It combines ordinary answer scoring, standard logit lens across all 24 blocks, correct/wrong candidate-token comparisons, and controlled activation patching. A later stage copies only a subset of residual channels, to test whether a small part of a layer is enough to change the answer. An expanded evaluation covers all 2,000 questions and 12,000 prompts; its accuracy, paraphrase-sensitivity, layer, and patching results are reported below. The released dataset is the starting input. No paraphrase-generation service or workflow is needed.
+
+## Results to share
+
+Start with [the results guide](reference/README.md). The [2,000-question results](reference/answer_eval_2000_20261021/README.md) contain figures, summary tables, and an [answer-level CSV](reference/answer_eval_2000_20261021/numerical/answers.csv) with all 12,000 outputs and scores. Send that dated folder for a results-only handoff; share the repository for code, frozen inputs, and rerun commands.
+
+Published results retain concise experimental settings, seeds, pair selections, and review decisions. File-hash inventories and validation logs stay in gitignored `runs/`. Response-bound review identities remain because they prevent reusing a judgment for a changed answer. Seeds reproduce sampling and random choices; model/library versions and hardware can still affect generated answers.
 
 ## Quick start: reproduce the reference figures
 
@@ -14,7 +20,7 @@ uv run --no-sync python scripts/summarize.py --input reference --out runs/refere
 uv run --no-sync python scripts/plot.py --input runs/reference --out runs/reference/plots
 ```
 
-These commands require no model download or GPU. They recompute summaries, pair-level and adjacent-layer tables, and all 23 reference PNGs from committed numerical measurements. The summary command checks the reference hashes, response-bound judgments, coverage, margin identities, and published numerical summaries. `summarize.py` computes adjacent changes within each fixed pair before aggregation; `plot.py` renders the aggregate chart, heatmap, and every question-level adjacent chart from those results.
+These commands require no model download or GPU. They recompute summaries, pair-level and adjacent-layer tables, and all 23 reference PNGs from committed numerical measurements. The summary command checks frozen inputs, response-bound judgments, response/layer coverage, margin identities, and published numerical summaries. `summarize.py` computes adjacent changes within each fixed pair before aggregation; `plot.py` renders the aggregate chart, heatmap, and every question-level adjacent chart from those results.
 
 The committed PNGs are in `reference/plots/`; regenerated figures are in `runs/reference/plots/`. Numerical inputs reproduce the findings without requiring identical inference on different hardware. Rendering details can vary with fonts and operating systems.
 
@@ -69,7 +75,7 @@ The two evaluation JSONL files retain their original bytes. The renamed question
 
 ### Expansion to 2,000 questions
 
-The expanded release appends new records to the original files, renamed to reflect their totals. It preserves all original 500 questions and their 2,500 paraphrases and adds **1,500 questions with 7,500 Luna paraphrases**, for **2,000 questions and 10,000 paraphrases** total. Original questions plus all variants provide 12,000 possible evaluation prompts. The `data/` directory remains flat and contains only the two renamed datasets, the two original evaluation files, `manifest.json`, and `quality_flags.json`. Generation/review provenance is retained locally under gitignored `runs/expansion_2000/` and is not distributed in Git. Saved IDs and updated counts are committed in `data/manifest.json`. Source issues and review flags are merged into `data/quality_flags.json`. This is a dataset expansion; the committed evaluation selection and reported model results still cover the original 100 questions. Existing inference scripts continue to use that reference selection.
+The expanded release appends new records to the original files, renamed to reflect their totals. It preserves all original 500 questions and their 2,500 paraphrases and adds **1,500 questions with 7,500 Luna paraphrases**, for **2,000 questions and 10,000 paraphrases** total. Original questions plus all variants provide 12,000 prompts, all evaluated in the answer-only run reported below. The `data/` directory remains flat and contains only the two renamed datasets, the two original evaluation files, `manifest.json`, and `quality_flags.json`. Generation/review provenance is retained locally under gitignored `runs/expansion_2000/` and is not distributed in Git. Saved IDs and updated counts are committed in `data/manifest.json`. Source issues and review flags are merged into `data/quality_flags.json`. The original mechanistic evaluation selection and original reference results still cover 100 questions; the expanded results have a separate dated gallery. `infer.py` continues to use that selection; `infer_answers.py` evaluates all 2,000 questions for accuracy and paraphrase sensitivity without collecting layer activations.
 
 Selection uses the identical pinned source Parquet and eligibility/deduplication rules. The original 500 are first reproduced and checked against the frozen file. Their IDs are removed from the question-ID-sorted eligible population, leaving 10,813 questions. A fresh `random.Random(20261015).sample(remaining, 1500)` selects the additions, which are then sorted by ID. Both the additional and combined ID lists were saved before generation. This preserves the original sample; it is not a fresh `sample(population, 2000)` call. No model outcomes enter the selection.
 
@@ -99,7 +105,7 @@ python scripts/prepare_expansion.py --source /path/to/validation-00000-of-00001.
 python scripts/finalize_expansion.py --check
 ```
 
-The second command uses only the standard library. It checks exact original-record prefix hashes, saved ID coverage, answer-free inputs, independent review coverage and hashes, five distinct nonempty variants per new question, corrections, and exact assembly of the final paraphrases. It does not call a model or regenerate text. Without `--check`, it validates the assembled records and rebuilds the current metadata from the archived generation/review records. The original manifest and quality flags are archived as `legacy_manifest.json` and `legacy_quality_flags.json` under `runs/expansion_2000/`. Reference verification does not depend on the ignored archive: it checks current committed input hashes and the exact original question/paraphrase prefixes. `reference/manifest.json` retains the historical data hashes separately, and all reference result hashes remain unchanged.
+The second command uses only the standard library. It checks exact original-record prefix hashes, saved ID coverage, answer-free inputs, independent review coverage and hashes, five distinct nonempty variants per new question, corrections, and exact assembly of the final paraphrases. It does not call a model or regenerate text. Without `--check`, it validates the assembled records and rebuilds the current metadata from the archived generation/review records. The original manifest and quality flags are archived as `legacy_manifest.json` and `legacy_quality_flags.json` under `runs/expansion_2000/`. Reference analysis does not depend on the ignored archive: it validates the frozen datasets, response-bound judgments, coverage, and published summary values. The original reference measurements are retained; their model and patching settings are in `reference/experiment_settings.json`.
 
 ## Run the model pipeline
 
@@ -346,6 +352,147 @@ The primary score is the final correct-token logit minus wrong-token logit. A la
 
 **Selective channel patching.** Same last-token site as whole-layer patching, but only `k` coordinates are replaced. See the results section above for the plain-language definitions of k, |donor − target|, recovery, and the 4-question numbers. Protocol details: nested `top_diff` / `bottom_diff` / seeded `random` subsets; empty mix must be a no-op; k=1024 must match the stored whole-layer margin; single-channel scans need not add to the k-channel effect; shared top-index lists are not identified neurons or weights.
 
+## Full 2,000-question answer evaluation — 2026-10-21
+
+**Completed: 2,000 questions, five paraphrases each, and 12,000 generated answers.** The model is the same pinned, unquantized BF16 Qwen3.5-0.8B checkpoint. This MLX run used the existing short-answer system prompt, `enable_thinking=False`, greedy decoding, seed 42, batch size 1, and at most 48 new tokens. All question IDs were included; there was no filtering by model outcomes. This answer stage measures accuracy and paraphrase sensitivity. The additional layer and activation-patching experiments use the same saved answers in a separate `mechanistic/` directory, described below.
+
+The primary metric is the repository's **normalized exact match** against the canonical TriviaQA answer and supplied aliases: case, punctuation, whitespace, and articles are normalized by `score_answer`. The full set has **not undergone a new response-by-response correctness review**. The separate eligibility review for mechanistic pairs described below does not change these automated scores. Removing the recognized leading answer prefixes (`clean_exact_match`) gives the same counts. Thus, these metrics should be compared with the original study's exact-match results, not its assistant-reviewed accuracy.
+
+| Wording | Exact-match correct | Accuracy |
+| --- | ---: | ---: |
+| Original | 228 / 2,000 | 11.40% |
+| Lexical | 255 / 2,000 | 12.75% |
+| Syntactic | 247 / 2,000 | 12.35% |
+| Formal | 250 / 2,000 | 12.50% |
+| Conversational | 238 / 2,000 | 11.90% |
+| Reordered | 237 / 2,000 | 11.85% |
+| All five paraphrases | 1,227 / 10,000 | 12.27% |
+| All six wordings | 1,455 / 12,000 | **12.125%** |
+
+The overall accuracy has a **95% question-bootstrap interval of 10.88–13.42%**. Original-question accuracy is 11.40% (10.05–12.75%), and pooled paraphrase accuracy is 12.27% (11.00–13.56%). The paired mean difference is **+0.87 percentage points** for paraphrases, with a bootstrap interval of **+0.09 to +1.73 points**. These intervals use 2,000 bootstrap draws with seed 42, resampling original-question groups and keeping all six variants together. The small average increase coexists with substantial changes on individual questions; the style rankings above are descriptive.
+
+| Correctness across the six wordings | Questions | Share |
+| --- | ---: | ---: |
+| All six exact-match correct | 110 | 5.50% |
+| Some correct, some incorrect | **303** | **15.15%** |
+| All six exact-match incorrect | 1,587 | 79.35% |
+
+The mixed-question rate has a 95% question-bootstrap interval of **13.65–16.70%**. Restricting the comparison to the five paraphrases gives 290 mixed groups (14.50%). Of 228 questions answered correctly in their original wording, **118** have at least one incorrect paraphrase response. Of 1,772 originally incorrect questions, **185** have at least one correct paraphrase response. These 118 + 185 questions account for all 303 mixed groups.
+
+Across 10,000 original–paraphrase pairs, **269** flip from exact-match correct to incorrect and **356** flip from incorrect to correct: **625 correctness flips (6.25%)**. Separately, **6,092 pairs (60.92%)** change their normalized answer string. Only **258 questions (12.90%)** produce the same normalized answer across all six wordings. Answer-string changes are not necessarily semantic disagreements: different accepted aliases can express the same answer, and different wrong strings can fail the same exact-match test.
+
+### Coverage and comparison with previous results
+
+| Question set within this run | Prompts | Exact-match correct | Accuracy | Mixed groups |
+| --- | ---: | ---: | ---: | ---: |
+| Original evaluation 100 | 600 | 69 | 11.50% | 13 / 100 |
+| Original generation pool of 500 | 3,000 | 419 | 13.97% | 83 / 500 |
+| Additional 1,500 questions | 9,000 | 1,036 | 11.51% | 220 / 1,500 |
+| Entire 2,000-question pool | 12,000 | 1,455 | 12.125% | 303 / 2,000 |
+
+The 100-question row is contained in the 500-question row. **All 600 overlapping responses exactly reproduce the original reference text and token IDs.** The original reference measurements, judgments, and patching results remain unchanged. The new 303 mixed groups are defined by exact matching; they are not a count of reviewed or patching-eligible questions.
+
+There are 233 source-flagged question groups. Among the remaining **1,767** groups, accuracy is **1,325 / 10,602 (12.50%)**, with **276 mixed groups (15.62%)**. All groups remain included in the primary result. Source ambiguity, incomplete aliases, and paraphrase quality can affect these scores; the paraphrases have assistant reviews but no independent human validation.
+
+The inference loop completed in approximately **26.6 minutes**, producing 79,066 tokens. The longest prompt was 172 tokens, below the 1,024-token input limit. There were **37 length-terminated responses**; 40 responses reached the 48-token threshold, including three that stopped at EOS at that threshold. All 12,000 prompt/response identities and all six-variant group memberships passed validation.
+
+### Reproduce and locate this evaluation
+
+After the existing MLX environment/model setup, use a new output directory for a new experiment. Repeating the same inference command resumes matching checkpoints; changed code, configuration, or data requires another directory.
+
+```bash
+uv run --no-sync python scripts/infer_answers.py \
+  --backend mlx --model models/qwen3.5-0.8b \
+  --out runs/answer_eval_2000_new/full
+uv run --no-sync python scripts/summarize_answers.py \
+  --run runs/answer_eval_2000_new/full
+```
+
+The completed run is stored locally in **`runs/answer_eval_2000_20261021/`**, separate from all earlier results. The entire run folder is gitignored; the figures and reusable numerical tables are published in `reference/answer_eval_2000_20261021/`.
+
+```text
+runs/answer_eval_2000_20261021/
+├── smoke/                          # 12-prompt compatibility check
+└── full/
+    ├── run_manifest.json           # pinned model, settings, IDs, input/code hashes
+    ├── inputs/                     # all 2,000 questions and 12,000 frozen prompts
+    ├── inference.log
+    ├── inference/
+    │   ├── records/                # one resumable checkpoint per prompt
+    │   ├── responses.jsonl         # all 12,000 answers, token IDs and logprobs
+    │   ├── progress.json
+    │   └── completion.json         # coverage, token counts, timing and limits
+    └── analysis/
+        ├── summary.json           # accuracy, sensitivity, subsets and intervals
+        ├── scored_responses.jsonl
+        ├── per_variant.csv
+        ├── question_metrics.json
+        ├── question_metrics.csv
+        ├── reference_response_changes.jsonl  # empty: all 600 match
+        ├── analysis_manifest.json
+        ├── render_plots.py
+        └── plots/
+            ├── accuracy_and_sensitivity.png
+            └── accuracy_and_sensitivity.svg
+```
+
+## Expanded mechanistic experiments and plot gallery
+
+The expanded figures are organized in [reference/answer_eval_2000_20261021/README.md](reference/answer_eval_2000_20261021/README.md), separate from the original 100-question gallery. Accuracy and sensitivity figures use normalized alias exact match. The mechanistic extension keeps those labels and adds a separate assistant review of **patch eligibility**, rather than relabeling automated scores as reviewed accuracy.
+
+**Completed: 173,664 interventions, including 57,888 no-op checks.** All full-vocabulary no-op comparisons have zero logit error; endpoint donor-readout, continuation-path, and cache-immutability checks also passed.
+
+| Intervention | Pairs selecting the target token at some layer 1–23 | Question-balanced target-token rate across layers 1–23 |
+| --- | ---: | ---: |
+| Repair: correct donor → incorrect target | 1,149 / 1,206 (95.27%) | 29.90% |
+| Unrelated donor → incorrect target | 420 / 1,206 (34.83%) | 7.40% |
+| Reverse: incorrect donor → correct target | 1,163 / 1,206 (96.43%) | 25.75% |
+| Unrelated donor → correct target | 398 / 1,206 (33.00%) | 6.17% |
+
+The target is the correct candidate token for repair and its unrelated control, and the wrong candidate token for reverse and its control. The “some layer” column searches across 23 sites; the last column averages all nonterminal sites within each question and then weights questions equally. **Token flips are not complete-answer accuracy.** There is at least one repaired pair in 201/202 questions and at least one reversed pair in 201/202. The 720 Piano/trumpet continuations all stopped at EOS.
+
+The question-balanced largest repair increase is **22→23 (+0.4196 logit margin)**; the largest reverse decrease is **14→15 (−0.4182)**. These are the same aggregate step locations as the original reference, under the expanded EM-defined selection. Individual question peaks vary. Layer searches and correlated question/pair measurements make these descriptive findings, not independent replications or localization of knowledge-storing weights.
+
+The eligibility review covers all **276 source-unflagged EM-mixed groups** (1,656 responses). It conservatively excludes **67 groups** for ambiguous sources, aliases, answer specificity, or format-dependent contrasts. For example, “15 inches” versus “15” is an exact-match disagreement without a substantive answer disagreement. Remaining preambles, explanations, non-answers, ambiguous alternatives, and responses at the generation limit are excluded individually. These decisions do not change the 2,000-question accuracy results. The review is an assistant assessment against the supplied question/reference, not independent human validation or external fact checking.
+
+The selection contains **1,206 pairs across 202 questions**. It uses all eligible correct/incorrect Cartesian pairs, six intervention conditions, and 24 complete-block residual sites. Unrelated donors come from source-unflagged, always-EM-correct groups; their selected output must also normalize to the canonical answer. Seed 42 chooses among the five nearest prompt lengths, and shared answer prefixes are supplied to each donor. The canonical-answer restriction and eligibility review make this a conservative EM-defined extension, not an exact replication of the original reviewed pair selection.
+
+The saved answer text and token IDs remain fixed. `capture_answers.py` captures all 24 layers for each of the 12,000 prompts and checks that the first token and its log probability exactly match saved generation. Candidate probes use the observed eligible answer phrases, with teacher-forced shared-prefix probes where needed. The patch engine checks full-vocabulary no-op equality, direct-donor equality at layer 24, and cache immutability. Layer 24 is excluded from peak searches. Aggregate patch rates weight questions equally.
+
+The gallery contains accuracy and sensitivity charts, logit-lens examples, competing-candidate trajectories, repair/reverse rates, Piano/trumpet full continuations, paginated patch and adjacent-layer heatmaps, and an adjacent-layer chart for each eligible question. Heatmap pages contain at most 40 questions in sorted ID order. Logit-lens examples follow the original deterministic rule: prefer an available single-token alias, then groups closest to three correct variants, then question ID; groups excluded by eligibility review are omitted.
+
+All **12,000 generation-parity checks** passed, with **288,000 layer readouts** recorded. All **14,400 overlapping layer rows** (600 original reference prompts × 24 layers) reproduce the original measurements exactly. The **7,008 overlapping repair/reverse/no-op trials across 73 original pairs**, including their saved continuations where applicable, also reproduce the original measurements exactly. Unrelated controls use donors from the expanded pool. The original reference measurements are unchanged.
+
+The raw captures, candidate curves, patch checkpoints, logs, and full analysis stay under `runs/answer_eval_2000_20261021/mechanistic/`. Compact summaries, answer-level CSVs, response-bound eligibility decisions, selected pair IDs, and experimental settings are published with the gallery in `numerical/`.
+
+To reproduce after generating and summarizing the full answer run:
+
+```bash
+uv run --no-sync python scripts/capture_answers.py \
+  --answers runs/answer_eval_2000_new/full \
+  --out runs/answer_eval_2000_new/mechanistic \
+  --backend mlx --model models/qwen3.5-0.8b
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_2000_new/full \
+  --run runs/answer_eval_2000_new/mechanistic --stage prepare \
+  --review reference/answer_eval_2000_20261021/numerical/review_notes.json
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_2000_new/full \
+  --run runs/answer_eval_2000_new/mechanistic --stage candidates
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_2000_new/full \
+  --run runs/answer_eval_2000_new/mechanistic --stage patch
+uv run --no-sync python scripts/expand_mechanistic.py \
+  --answers runs/answer_eval_2000_new/full \
+  --run runs/answer_eval_2000_new/mechanistic --stage summarize
+uv run --no-sync python scripts/plot_expansion.py \
+  --answers runs/answer_eval_2000_new/full \
+  --run runs/answer_eval_2000_new/mechanistic \
+  --out reference/answer_eval_2000_new --stage all
+```
+
+Candidate and patch commands default to the local MLX model; pass `--backend cuda --model <path>` for a corresponding CUDA run. Saved eligibility decisions can only be reused for identical responses and question references. Changed or newly mixed responses require another eligibility review. Inference, capture, candidate, and patch records are resumable only when their bound inputs and configurations match. Plotting and numerical summarization do not load a model.
+
 ## Reference findings and limits
 
 Strict exact matching gives **69/600** correct responses; assistant-reviewed scoring gives **82/600**. Reviewed groups comprise 18 mixed, 6 always correct, and 76 always incorrect. Ten groups have source/reference flags. Among unflagged groups there are 17 mixed, 5 always correct, and 68 always incorrect. Accepting “Boyle's Law” as identifying Robert Boyle is a documented scoring sensitivity.
@@ -358,7 +505,7 @@ Pairs share questions and variants; searching across layers is descriptive rathe
 
 ## Outputs and resource guidance
 
-`reference/` is immutable input. New outputs live only in named directories under `runs/`:
+The original measurements directly under `reference/` and its `plots/` tree preserve the 100-question study. Raw new experiment outputs live in named directories under `runs/`. The expanded run has a separate published gallery and compact numerical artifacts under `reference/answer_eval_2000_20261021/`. Raw run artifacts include:
 
 - `responses.jsonl`, `records/`, and `layer_metrics.csv`: inference, stopping information, and 24-layer readouts.
 - `activations/`: local last-position residuals used for candidate probes; never committed.
@@ -369,7 +516,7 @@ Pairs share questions and variants; searching across layers is descriptive rathe
 - `analysis/`: summary JSON, response and pair tables, adjacent-step tables, selective k-curves when present, and numerical plot inputs.
 - `plots/`: PNGs organized into `overview/`, `logit_lens/`, `patching/`, `adjacent_layers/`, and `selective/`; individual adjacent charts are under `adjacent_layers/questions/`. No HTML is produced.
 
-Local run manifests record backend, hardware/runtime provenance, package versions, dtypes, checkpoint revision, seeds, prompt IDs, and input/code hashes. They remain in ignored `runs/`. Resume requires matching configuration; choose a new run directory after changing the implementation or inputs. Reference manifests contain scientific settings and artifact hashes without machine specifications or execution logs.
+Local run manifests record backend, hardware/runtime provenance, package versions, dtypes, checkpoint revision, seeds, prompt IDs, and input/code hashes. They remain in ignored `runs/`. Resume requires matching configuration; choose a new run directory after changing the implementation or inputs. Published `experiment_settings.json` files retain scientific settings and pinned model revisions. File-hash inventories, publication source bindings, and validation logs stay in ignored `runs/`; archived publication bookkeeping is under `runs/publication_bookkeeping/`. The dataset manifest and response identities used by scoring/review checks remain in place.
 
 Planning estimates: allow at least 8 GB unified memory or GPU VRAM and 10 GB free disk for packages, checkpoint downloads, and outputs; operating-system and allocator overhead vary. These are estimates, not measured requirements or runtime promises. Reference plotting needs only a CPU environment. The unquantized language weights alone are roughly 1.6 GB; checkpoint and package downloads can include additional components.
 

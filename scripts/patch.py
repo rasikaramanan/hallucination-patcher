@@ -7,12 +7,12 @@ from common import (CONDITIONS, ROOT, STYLES, bind_manifest, check_run, frozen_i
 from score import reviewed_run
 
 
-def select_pairs(rows, groups, specs, eos):
+def select_pairs(rows, groups, specs, eos, correctness_field="reviewed_correct"):
     records = {key(r): r for r in rows}
     questions = {q["question_id"]: q for q in groups}
     answers, _ = frozen_inputs()
     pool = [key(r) for r in rows if questions[r["question_id"]]["outcome"] == "always_correct"
-            and not questions[r["question_id"]]["source_flagged"]]
+            and not questions[r["question_id"]]["source_flagged"] and r.get("donor_eligible", True)]
     pairs, excluded = [], []
     rng = random.Random(42)
     for s in sorted(specs, key=lambda s: (s["question_id"] != "bb_6860", s["question_id"])):
@@ -28,11 +28,11 @@ def select_pairs(rows, groups, specs, eos):
             if k not in records:
                 continue
             r = records[k]
-            accepted = normalize(r["generated_text"]) in (good_forms if r["reviewed_correct"] else bad_forms)
+            accepted = normalize(r["generated_text"]) in (good_forms if r[correctness_field] else bad_forms)
             if not accepted or not r["direct_answer"] or r["at_token_limit"]:
                 excluded.append({"question_id": qid, "variant_id": variant, "scope": "response",
                                  "reason": "not a direct candidate answer (preamble, elaboration, or non-answer), or truncated"})
-            elif r["reviewed_correct"]:
+            elif r[correctness_field]:
                 good.append(k)
             else:
                 bad.append(k)
@@ -97,6 +97,11 @@ def main():
     bind_manifest(run / "pair_selection.json", selection)
     bind_manifest(run / "patch_manifest.json", {"selection_sha256": sha(run / "pair_selection.json"),
                   "run_manifest_sha256": sha(run / "run_manifest.json"), "conditions": CONDITIONS, "layers": 24})
+    run_patches(backend, rows, selection, run, args.limit_pairs)
+
+
+def run_patches(backend, rows, selection, run, limit_pairs=None):
+    """Execute a bound selection; reused by the explicitly EM-scored expansion."""
     records = {key(r): r for r in rows}
     cache = OrderedDict()
     def baseline(k, prefix):
@@ -115,7 +120,7 @@ def main():
         return cache[cache_key]
     folder = run / "patch_records"
     folder.mkdir(exist_ok=True)
-    for pair in selection["pairs"][:args.limit_pairs]:
+    for pair in selection["pairs"][:limit_pairs]:
         path = folder / (pair["pair_id"] + ".json")
         if path.exists():
             continue

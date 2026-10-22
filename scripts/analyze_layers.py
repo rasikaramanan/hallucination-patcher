@@ -7,8 +7,9 @@ from common import (ROOT, bind_manifest, check_run, frozen_inputs, key, load_bac
 from score import reviewed_run
 
 
-def candidate_specs(rows, groups, backend):
-    original = {s["question_id"]: s for s in read_json(ROOT / "reference/candidate_spec.json")}
+def candidate_specs(rows, groups, backend, correctness_field="reviewed_correct", include_reference=True):
+    original = ({s["question_id"]: s for s in read_json(ROOT / "reference/candidate_spec.json")}
+                if include_reference else {})
     by_q = defaultdict(list)
     for row in rows:
         by_q[row["question_id"]].append(row)
@@ -24,7 +25,7 @@ def candidate_specs(rows, groups, backend):
                 ids = backend.tokenizer.encode(surface, add_special_tokens=False)
                 candidates.append({"role": role, "surface": surface, "answer_token_ids": ids})
         for r in by_q[qid]:
-            role = "correct" if r["reviewed_correct"] else "wrong"
+            role = "correct" if r[correctness_field] else "wrong"
             surface = r.get("candidate_surface")
             if surface:
                 require(isinstance(surface, str), "candidate_surface must be a string or null.")

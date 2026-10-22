@@ -1,0 +1,258 @@
+{
+  "n_questions": 2000,
+  "n_prompts": 12000,
+  "strict_correct": 1455,
+  "strict_accuracy": 0.12125,
+  "clean_correct": 1455,
+  "clean_accuracy": 0.12125,
+  "original_correct": 228,
+  "original_accuracy": 0.114,
+  "paraphrase_correct": 1227,
+  "paraphrase_accuracy": 0.1227,
+  "paraphrase_minus_original_accuracy": 0.0087,
+  "always_correct": 110,
+  "always_incorrect": 1587,
+  "mixed": 303,
+  "mixed_paraphrases_only": 290,
+  "same_normalized_answer_all_six": 258,
+  "changed_answer_pairs": 6092,
+  "original_paraphrase_pairs": 10000,
+  "correct_to_incorrect_pairs": 269,
+  "incorrect_to_correct_pairs": 356,
+  "correct_count_histogram": {
+    "0": 1587,
+    "1": 95,
+    "2": 67,
+    "3": 49,
+    "4": 41,
+    "5": 51,
+    "6": 110
+  },
+  "scoring": "Existing score_answer normalized exact match against canonical answer and all supplied aliases; no manual correctness review",
+  "sensitivity": "mixed = some but not all six responses exact-match correct; answer changes compare normalized strings, not semantic equivalence",
+  "n_source_flagged_questions": 233,
+  "at_token_limit": 40,
+  "finish_reasons": {
+    "stop": 11963,
+    "length": 37
+  },
+  "bootstrap": {
+    "method": "percentile bootstrap of original-question groups; all six variants resampled together",
+    "draws": 2000,
+    "seed": 42,
+    "level": 0.95,
+    "intervals": {
+      "strict_accuracy": [
+        0.10883125,
+        0.13416875
+      ],
+      "original_accuracy": [
+        0.1005,
+        0.1275
+      ],
+      "paraphrase_accuracy": [
+        0.10999999999999999,
+        0.1356025
+      ],
+      "paraphrase_minus_original_accuracy": [
+        0.0008974999999999985,
+        0.017299999999999996
+      ],
+      "mixed_rate": [
+        0.1365,
+        0.167
+      ],
+      "consistent_answer_rate": [
+        0.114,
+        0.144
+      ]
+    }
+  },
+  "subsets": {
+    "original_100": {
+      "n_questions": 100,
+      "n_prompts": 600,
+      "strict_correct": 69,
+      "strict_accuracy": 0.115,
+      "clean_correct": 69,
+      "clean_accuracy": 0.115,
+      "original_correct": 11,
+      "original_accuracy": 0.11,
+      "paraphrase_correct": 58,
+      "paraphrase_accuracy": 0.116,
+      "paraphrase_minus_original_accuracy": 0.006000000000000005,
+      "always_correct": 6,
+      "always_incorrect": 81,
+      "mixed": 13,
+      "mixed_paraphrases_only": 13,
+      "same_normalized_answer_all_six": 10,
+      "changed_answer_pairs": 296,
+      "original_paraphrase_pairs": 500,
+      "correct_to_incorrect_pairs": 9,
+      "incorrect_to_correct_pairs": 12,
+      "correct_count_histogram": {
+        "0": 81,
+        "1": 5,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 2,
+        "6": 6
+      }
+    },
+    "original_500": {
+      "n_questions": 500,
+      "n_prompts": 3000,
+      "strict_correct": 419,
+      "strict_accuracy": 0.13966666666666666,
+      "clean_correct": 419,
+      "clean_accuracy": 0.13966666666666666,
+      "original_correct": 62,
+      "original_accuracy": 0.124,
+      "paraphrase_correct": 357,
+      "paraphrase_accuracy": 0.1428,
+      "paraphrase_minus_original_accuracy": 0.01880000000000001,
+      "always_correct": 35,
+      "always_incorrect": 382,
+      "mixed": 83,
+      "mixed_paraphrases_only": 81,
+      "same_normalized_answer_all_six": 68,
+      "changed_answer_pairs": 1490,
+      "original_paraphrase_pairs": 2500,
+      "correct_to_incorrect_pairs": 59,
+      "incorrect_to_correct_pairs": 106,
+      "correct_count_histogram": {
+        "0": 382,
+        "1": 27,
+        "2": 18,
+        "3": 16,
+        "4": 12,
+        "5": 10,
+        "6": 35
+      }
+    },
+    "added_1500": {
+      "n_questions": 1500,
+      "n_prompts": 9000,
+      "strict_correct": 1036,
+      "strict_accuracy": 0.11511111111111111,
+      "clean_correct": 1036,
+      "clean_accuracy": 0.11511111111111111,
+      "original_correct": 166,
+      "original_accuracy": 0.11066666666666666,
+      "paraphrase_correct": 870,
+      "paraphrase_accuracy": 0.116,
+      "paraphrase_minus_original_accuracy": 0.005333333333333343,
+      "always_correct": 75,
+      "always_incorrect": 1205,
+      "mixed": 220,
+      "mixed_paraphrases_only": 209,
+      "same_normalized_answer_all_six": 190,
+      "changed_answer_pairs": 4602,
+      "original_paraphrase_pairs": 7500,
+      "correct_to_incorrect_pairs": 210,
+      "incorrect_to_correct_pairs": 250,
+      "correct_count_histogram": {
+        "0": 1205,
+        "1": 68,
+        "2": 49,
+        "3": 33,
+        "4": 29,
+        "5": 41,
+        "6": 75
+      }
+    },
+    "source_unflagged": {
+      "n_questions": 1767,
+      "n_prompts": 10602,
+      "strict_correct": 1325,
+      "strict_accuracy": 0.12497641954348236,
+      "clean_correct": 1325,
+      "clean_accuracy": 0.12497641954348236,
+      "original_correct": 209,
+      "original_accuracy": 0.11827956989247312,
+      "paraphrase_correct": 1116,
+      "paraphrase_accuracy": 0.12631578947368421,
+      "paraphrase_minus_original_accuracy": 0.00803621958121109,
+      "always_correct": 99,
+      "always_incorrect": 1392,
+      "mixed": 276,
+      "mixed_paraphrases_only": 266,
+      "same_normalized_answer_all_six": 233,
+      "changed_answer_pairs": 5295,
+      "original_paraphrase_pairs": 8835,
+      "correct_to_incorrect_pairs": 246,
+      "incorrect_to_correct_pairs": 317,
+      "correct_count_histogram": {
+        "0": 1392,
+        "1": 85,
+        "2": 61,
+        "3": 43,
+        "4": 40,
+        "5": 47,
+        "6": 99
+      }
+    }
+  },
+  "per_variant": [
+    {
+      "variant_id": "original",
+      "n": 2000,
+      "strict_correct": 228,
+      "strict_accuracy": 0.114,
+      "clean_correct": 228,
+      "correct_to_incorrect_vs_original": 0,
+      "incorrect_to_correct_vs_original": 0
+    },
+    {
+      "variant_id": "lexical",
+      "n": 2000,
+      "strict_correct": 255,
+      "strict_accuracy": 0.1275,
+      "clean_correct": 255,
+      "correct_to_incorrect_vs_original": 39,
+      "incorrect_to_correct_vs_original": 66
+    },
+    {
+      "variant_id": "syntactic",
+      "n": 2000,
+      "strict_correct": 247,
+      "strict_accuracy": 0.1235,
+      "clean_correct": 247,
+      "correct_to_incorrect_vs_original": 52,
+      "incorrect_to_correct_vs_original": 71
+    },
+    {
+      "variant_id": "formal",
+      "n": 2000,
+      "strict_correct": 250,
+      "strict_accuracy": 0.125,
+      "clean_correct": 250,
+      "correct_to_incorrect_vs_original": 54,
+      "incorrect_to_correct_vs_original": 76
+    },
+    {
+      "variant_id": "conversational",
+      "n": 2000,
+      "strict_correct": 238,
+      "strict_accuracy": 0.119,
+      "clean_correct": 238,
+      "correct_to_incorrect_vs_original": 66,
+      "incorrect_to_correct_vs_original": 76
+    },
+    {
+      "variant_id": "reordered",
+      "n": 2000,
+      "strict_correct": 237,
+      "strict_accuracy": 0.1185,
+      "clean_correct": 237,
+      "correct_to_incorrect_vs_original": 58,
+      "incorrect_to_correct_vs_original": 67
+    }
+  ],
+  "reference_comparison": {
+    "overlapping_prompts": 600,
+    "identical_text_and_token_ids": 600,
+    "changed_responses": 0
+  }
+}

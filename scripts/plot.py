@@ -12,19 +12,23 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+FIGURE_CONTEXT = ""
 GREEN, RED = "#168163", "#c24743"
 DISPLAY = {"repair": "Correct donor → originally wrong run", "reverse": "Wrong donor → originally correct run",
            "unrelated_wrong": "Different-question donor → originally wrong run", "unrelated_correct": "Different-question donor → originally correct run"}
 
 
 def save(fig, out, name, dpi):
+    if FIGURE_CONTEXT:
+        title = fig._suptitle.get_text() if fig._suptitle else ""
+        fig.suptitle(FIGURE_CONTEXT + "\n" + title, fontsize=12)
     path = out / name
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=dpi)
     plt.close(fig)
 
 
-def study_plots(data, summary, questions, out):
+def study_plots(data, summary, questions, out, correctness_field="reviewed_correct", correctness_label="Reviewed"):
     rows, groups = data["responses"], data["groups"]
     by_q, layers = defaultdict(list), defaultdict(list)
     for r in rows:
@@ -39,13 +43,13 @@ def study_plots(data, summary, questions, out):
     counts = Counter(g["correct_of_6"] for g in groups)
     axes[0].bar(range(7), [counts[i] for i in range(7)], color=["#ae4a47"] + ["#d49d36"] * 5 + ["#23856a"])
     axes[0].set(xlabel="Correct versions out of six", ylabel="Question groups", xticks=range(7), title=f"Paraphrase sensitivity: fixed {len(groups)}-question sample")
-    axes[1].bar(STYLES, [summary["study"]["per_variant_reviewed_correct"][s] for s in STYLES], color="#3973a5")
+    axes[1].bar(STYLES, [summary["study"]["per_variant_" + correctness_field][s] for s in STYLES], color="#3973a5")
     axes[1].tick_params(axis="x", rotation=30)
-    axes[1].set(ylabel=f"Correct answers / {len(groups)}", title="Reviewed answer correctness by prompt version", ylim=(0, len(groups)))
+    axes[1].set(ylabel=f"Correct answers / {len(groups)}", title=f"{correctness_label} answer correctness by prompt version", ylim=(0, len(groups)))
     save(fig, out, "overview/correctness_overview.png", 180)
     def alias_available(qid):
         return bool(layers[key(by_q[qid][0])][0]["best_single_token_alias_logprob"] != "")
-    candidates = sorted((g for g in groups if g["outcome"] == "mixed" and not g["source_flagged"]),
+    candidates = sorted((g for g in groups if g["outcome"] == "mixed" and not g["source_flagged"] and not g.get("mechanistic_exclusion")),
                         key=lambda g: (-alias_available(g["question_id"]), abs(g["correct_of_6"] - 3), g["question_id"]))[:6]
     fig, axes = plt.subplots(3, 2, figsize=(13, 11), constrained_layout=True)
     for ax, g in zip(axes.flat, candidates):
@@ -54,9 +58,9 @@ def study_plots(data, summary, questions, out):
         for r in by_q[qid]:
             field = "best_single_token_alias_logprob" if use_alias else "canonical_first_token_logprob"
             y = [float(l[field]) for l in layers[key(r)]]
-            ax.plot(range(1, 25), y, color="#23856a" if r["reviewed_correct"] else "#ae4a47", alpha=.75,
+            ax.plot(range(1, 25), y, color="#23856a" if r[correctness_field] else "#ae4a47", alpha=.75,
                     linestyle="-" if r["variant_id"] == "original" else "--",
-                    label=r["variant_id"] + (" ✓" if r["reviewed_correct"] else " ×"))
+                    label=r["variant_id"] + (" ✓" if r[correctness_field] else " ×"))
         for layer in range(4, 25, 4):
             ax.axvline(layer, color="0.8", lw=.6, zorder=0)
         ax.set(title=f"{qid} · {questions[qid]['answer']['value']} · {g['correct_of_6']}/6 correct",
@@ -100,7 +104,7 @@ def competing_plot(data, prompts, out):
     save(fig, out, "comparison_overview.png", 180)
 
 
-def patch_plots(data, out):
+def patch_plots(data, out, heatmap_page_size=None):
     records = sorted(data["patches"], key=lambda r: r["pair_id"])
     if not records:
         return
@@ -112,17 +116,21 @@ def patch_plots(data, out):
     for c in DISPLAY:
         hit = "top_is_wrong" if c in ["reverse", "unrelated_correct"] else "top_is_correct"
         matrix[c] = np.array([[np.mean([s[hit] for r in groups[q] for s in r["sweeps"] if s["condition"] == c and s["layer"] == l]) for l in range(1, 25)] for q in qids])
-    fig, axes = plt.subplots(2, 2, figsize=(16, 12), constrained_layout=True)
-    titles = {"repair": "Correct donor → incorrect target: correct token selected", "reverse": "Incorrect donor → correct target: wrong token selected",
-              "unrelated_wrong": "Unrelated donor → incorrect target: correct token selected", "unrelated_correct": "Unrelated donor → correct target: wrong token selected"}
-    for ax, c in zip(axes.flat, matrix):
-        im = ax.imshow(matrix[c], aspect="auto", vmin=0, vmax=1, cmap="viridis", interpolation="nearest")
-        ax.set(yticks=range(len(qids)), yticklabels=[f"{q} ({len(groups[q])} pairs)" for q in qids],
-               xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24], xlabel="Patched layer", title=titles[c])
-        ax.axvline(22.5, color="white", ls="--", lw=1.5)
-    fig.colorbar(im, ax=axes.ravel().tolist(), label="Fraction of pairs selecting target token", shrink=.65)
-    fig.suptitle(f"Causal residual patching · {len(records)} pairs / {len(qids)} questions\nLayer 24 copies donor readout; interpret layers 1–23", fontsize=15)
-    save(fig, out, "patching_heatmaps.png", 170)
+    page_size = heatmap_page_size or len(qids)
+    for offset in range(0, len(qids), page_size):
+        page_ids = qids[offset:offset + page_size]
+        fig, axes = plt.subplots(2, 2, figsize=(16, 12 if heatmap_page_size is None else max(9, len(page_ids) * .36)), constrained_layout=True)
+        titles = {"repair": "Correct donor → incorrect target: correct token selected", "reverse": "Incorrect donor → correct target: wrong token selected",
+                  "unrelated_wrong": "Unrelated donor → incorrect target: correct token selected", "unrelated_correct": "Unrelated donor → correct target: wrong token selected"}
+        for ax, c in zip(axes.flat, matrix):
+            im = ax.imshow(matrix[c][offset:offset + page_size], aspect="auto", vmin=0, vmax=1, cmap="viridis", interpolation="nearest")
+            ax.set(yticks=range(len(page_ids)), yticklabels=[f"{q} ({len(groups[q])} pairs)" for q in page_ids],
+                   xticks=[0, 3, 7, 11, 15, 19, 22, 23], xticklabels=[1, 4, 8, 12, 16, 20, 23, 24], xlabel="Patched layer", title=titles[c])
+            ax.axvline(22.5, color="white", ls="--", lw=1.5)
+        fig.colorbar(im, ax=axes.ravel().tolist(), label="Fraction of pairs selecting target token", shrink=.65)
+        page_note = f" · page {offset // page_size + 1}/{(len(qids) + page_size - 1) // page_size}" if len(qids) > page_size else ""
+        fig.suptitle(f"Causal residual patching · study total: {len(records)} pairs / {len(qids)} questions{page_note}\nLayer 24 copies donor readout; interpret layers 1–23" if heatmap_page_size else f"Causal residual patching · {len(records)} pairs / {len(qids)} questions\nLayer 24 copies donor readout; interpret layers 1–23", fontsize=15)
+        save(fig, out, "patching_heatmaps.png" if len(qids) <= page_size else f"heatmaps/page_{offset // page_size + 1:02d}.png", 170)
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), constrained_layout=True)
     for ax, conds, title in [(axes[0], ["repair", "unrelated_wrong"], "Repair: correct token selected"), (axes[1], ["reverse", "unrelated_correct"], "Reverse: wrong token selected")]:
         for c, color, ls in zip(conds, [GREEN if conds[0] == "repair" else "#b2182b", "#777"], ["-", "--"]):
@@ -166,7 +174,7 @@ def adjacent_panel(ax, values, control, title, show_control=True):
     ax.legend(fontsize=8)
 
 
-def adjacent_plots(data, prompts, out):
+def adjacent_plots(data, prompts, out, heatmap_page_size=None):
     records = sorted(data["patches"], key=lambda r: r["pair_id"])
     if not records:
         return
@@ -197,19 +205,23 @@ def adjacent_plots(data, prompts, out):
     save(fig, out, "adjacent_layer_jumps.png", 180)
 
     limit = max(np.max(np.abs(qm["repair"])), np.max(np.abs(qm["reverse"])))
-    fig, axes = plt.subplots(1, 2, figsize=(15, 8), constrained_layout=True)
-    for ax, c, title in zip(axes, ["repair", "reverse"], ["Repair patches", "Reverse patches"]):
-        ax.spines["top"].set_visible(True)
-        ax.spines["right"].set_visible(True)
-        im = ax.imshow(qm[c], aspect="auto", cmap="RdYlGn", vmin=-limit, vmax=limit, interpolation="nearest")
-        ax.set(title=title, yticks=range(len(qids)), yticklabels=qids, xticks=[0, 2, 6, 10, 14, 18, 21],
-               xticklabels=[2, 4, 8, 12, 16, 20, 23], xlabel="Later patch layer L (compared with L−1)")
-        for i in range(len(qids)):
-            j = int(np.argmax(np.abs(qm[c][i])))
-            ax.scatter(j, i, marker="*", s=85, color="#222", edgecolor="white", lw=.6)
-    fig.colorbar(im, ax=axes.tolist(), label="Mean adjacent change in final correct-minus-wrong score", shrink=.7)
-    fig.suptitle("Largest changes by question · star marks the largest absolute jump in each row\nGreen = toward correct; red = toward wrong; pale yellow ≈ no change", fontsize=13)
-    save(fig, out, "adjacent_layer_heatmap.png", 180)
+    page_size = heatmap_page_size or len(qids)
+    for offset in range(0, len(qids), page_size):
+        page_ids = qids[offset:offset + page_size]
+        fig, axes = plt.subplots(1, 2, figsize=(15, 8 if heatmap_page_size is None else max(8, len(page_ids) * .23)), constrained_layout=True)
+        for ax, c, title in zip(axes, ["repair", "reverse"], ["Repair patches", "Reverse patches"]):
+            ax.spines["top"].set_visible(True)
+            ax.spines["right"].set_visible(True)
+            im = ax.imshow(qm[c][offset:offset + page_size], aspect="auto", cmap="RdYlGn", vmin=-limit, vmax=limit, interpolation="nearest")
+            ax.set(title=title, yticks=range(len(page_ids)), yticklabels=page_ids, xticks=[0, 2, 6, 10, 14, 18, 21],
+                   xticklabels=[2, 4, 8, 12, 16, 20, 23], xlabel="Later patch layer L (compared with L−1)")
+            for i in range(len(page_ids)):
+                j = int(np.argmax(np.abs(qm[c][offset + i])))
+                ax.scatter(j, i, marker="*", s=85, color="#222", edgecolor="white", lw=.6)
+        fig.colorbar(im, ax=axes.tolist(), label="Mean adjacent change in final correct-minus-wrong score", shrink=.7)
+        page_note = f" · page {offset // page_size + 1}/{(len(qids) + page_size - 1) // page_size}" if len(qids) > page_size else ""
+        fig.suptitle("Largest changes by question" + page_note + " · star marks the largest absolute jump in each row\nGreen = toward correct; red = toward wrong; pale yellow ≈ no change", fontsize=13)
+        save(fig, out, "adjacent_layer_heatmap.png" if len(qids) <= page_size else f"heatmaps/page_{offset // page_size + 1:02d}.png", 180)
 
     for i, q in enumerate(qids):
         fig, axes = plt.subplots(1, 2, figsize=(14, 5.5), constrained_layout=True)

@@ -1,0 +1,40 @@
+{
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "model_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "backend": "mlx",
+  "packages": {
+    "numpy": "2.5.4",
+    "matplotlib": "3.11.2",
+    "transformers": "5.20.0",
+    "huggingface-hub": "2.2.0",
+    "mlx": "0.32.4",
+    "mlx-lm": "0.32.0"
+  },
+  "dtype": "bfloat16",
+  "parameter_tensor_dtypes": {
+    "mlx.core.bfloat16": 284,
+    "mlx.core.float32": 36
+  },
+  "probability_dtype": "float32",
+  "system_prompt": "Answer the trivia question with only the short answer. Do not explain.",
+  "enable_thinking": false,
+  "temperature": 0,
+  "generation_seed": 42,
+  "max_new_tokens": 48,
+  "max_prompt_tokens": 1024,
+  "batch_size": 1,
+  "eos_token_ids": [
+    248046
+  ],
+  "execution": "MLX-LM streamer; prefix prefill then cached single-token blocks; native BF16 greedy log-softmax; BF16 projection and float32 probability readout",
+  "scope": "24-layer capture of every saved answer prompt",
+  "n_questions": 2000,
+  "n_prompts": 12000,
+  "layers": 24,
+  "pair_selection_seed": 42,
+  "bootstrap": {
+    "seed": 42,
+    "draws": 2000,
+    "unit": "question group"
+  }
+}
