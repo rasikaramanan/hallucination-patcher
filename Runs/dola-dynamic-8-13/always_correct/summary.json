@@ -1,0 +1,71 @@
+{
+ "arm": {
+  "arm": "dola-dynamic",
+  "bucket": [
+   8,
+   13
+  ],
+  "alpha": 0.1,
+  "selection": "argmax JSD(final || layer) over bucket, per step; ties -> lowest layer"
+ },
+ "tag": "dola-dynamic-8-13",
+ "complete": true,
+ "n_prompts": 912,
+ "n_prompts_in_set": 912,
+ "n_questions": 152,
+ "strict_correct": 861,
+ "clean_correct": 861,
+ "finish_reasons": {
+  "stop": 912
+ },
+ "at_token_limit": 0,
+ "mean_generated_tokens": 3.155701754385965,
+ "strict_accuracy": 0.944078947368421,
+ "per_variant": {
+  "original": {
+   "n": 152,
+   "strict_correct": 147
+  },
+  "lexical": {
+   "n": 152,
+   "strict_correct": 143
+  },
+  "syntactic": {
+   "n": 152,
+   "strict_correct": 144
+  },
+  "formal": {
+   "n": 152,
+   "strict_correct": 143
+  },
+  "conversational": {
+   "n": 152,
+   "strict_correct": 145
+  },
+  "reordered": {
+   "n": 152,
+   "strict_correct": 139
+  }
+ },
+ "dola_steps": {
+  "n_steps": 2878,
+  "changed_vs_greedy_rule": 79,
+  "single_plausible_token": 2620,
+  "layer_counts": {
+   "8": 1604,
+   "9": 437,
+   "10": 337,
+   "11": 309,
+   "12": 96,
+   "13": 95
+  }
+ },
+ "prompts_with_any_changed_step": 64,
+ "reference_greedy": {
+  "compared": 912,
+  "identical_text": 847,
+  "identical_normalized_text": 859,
+  "identical_label": 861,
+  "reference_correct": 912
+ }
+}

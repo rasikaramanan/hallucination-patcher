@@ -1,0 +1,174 @@
+{
+  "set": "test",
+  "baseline": {
+    "run": "your greedy",
+    "role": "baseline",
+    "n_prompts": 786,
+    "exact_match": 392,
+    "at_token_limit": 0,
+    "mixed_share": 0.9694656488549618
+  },
+  "runs": [
+    {
+      "run": "dola-dynamic-8-13",
+      "role": "dynamic",
+      "n_prompts": 786,
+      "exact_match": 351,
+      "greedy_exact_match": 392,
+      "delta_pp": -5.216284987277354,
+      "wrong_to_right": 43,
+      "right_to_wrong": 84,
+      "changed_answers": 269,
+      "at_token_limit": 0,
+      "ci95_low_pp": -8.651399491094148,
+      "ci95_high_pp": -1.9083969465648856,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.8320610687022901,
+      "layer_counts": "{\"8\": 1419, \"9\": 389, \"10\": 391, \"11\": 310, \"12\": 122, \"13\": 64}"
+    },
+    {
+      "run": "dola-fixed-L15",
+      "role": "fixed causal",
+      "n_prompts": 786,
+      "exact_match": 356,
+      "greedy_exact_match": 392,
+      "delta_pp": -4.580152671755725,
+      "wrong_to_right": 33,
+      "right_to_wrong": 69,
+      "changed_answers": 272,
+      "at_token_limit": 0,
+      "ci95_low_pp": -7.506361323155216,
+      "ci95_high_pp": -1.3994910941475827,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.8396946564885496
+    },
+    {
+      "run": "dola-fixed-L24",
+      "role": "fixed lens-rise",
+      "n_prompts": 786,
+      "exact_match": 308,
+      "greedy_exact_match": 392,
+      "delta_pp": -10.687022900763358,
+      "wrong_to_right": 29,
+      "right_to_wrong": 113,
+      "changed_answers": 330,
+      "at_token_limit": 0,
+      "ci95_low_pp": -13.740458015267176,
+      "ci95_high_pp": -7.506361323155216,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.8015267175572519
+    },
+    {
+      "run": "dola-fixed-L9",
+      "role": "fixed best",
+      "n_prompts": 786,
+      "exact_match": 364,
+      "greedy_exact_match": 392,
+      "delta_pp": -3.5623409669211195,
+      "wrong_to_right": 41,
+      "right_to_wrong": 69,
+      "changed_answers": 251,
+      "at_token_limit": 0,
+      "ci95_low_pp": -6.743002544529262,
+      "ci95_high_pp": -0.6361323155216285,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.8625954198473282
+    },
+    {
+      "run": "dola-random-2-25",
+      "role": "random",
+      "n_prompts": 786,
+      "exact_match": 335,
+      "greedy_exact_match": 392,
+      "delta_pp": -7.251908396946565,
+      "wrong_to_right": 35,
+      "right_to_wrong": 92,
+      "changed_answers": 307,
+      "at_token_limit": 0,
+      "ci95_low_pp": -10.178117048346056,
+      "ci95_high_pp": -4.198473282442748,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.816793893129771
+    },
+    {
+      "run": "reference greedy (other GPU)",
+      "role": "noise floor",
+      "n_prompts": 786,
+      "exact_match": 385,
+      "greedy_exact_match": 392,
+      "delta_pp": -0.8905852417302799,
+      "wrong_to_right": 11,
+      "right_to_wrong": 18,
+      "changed_answers": 58,
+      "at_token_limit": 0,
+      "ci95_low_pp": -2.162849872773537,
+      "ci95_high_pp": 0.3816793893129771,
+      "bootstrap_draws": 2000,
+      "mixed_share": 1.0
+    }
+  ],
+  "skipped": [
+    "evaluation: missing"
+  ],
+  "chosen_layers": {
+    "status": "Selection rules fixed BEFORE the tuning sweep. Fill in the null layers from tuning results only, commit, then run test.",
+    "rules_written": "2026-11-05",
+    "model_id": "google/gemma-3-1b-it",
+    "gpu": "RTX PRO 6000 (Blackwell) MIG 24GB pod; all compared runs on this pod",
+    "baseline": "own greedy on the same pod (Runs/greedy/<set>), not the reference answers.csv",
+    "decoding": {
+      "alpha": 0.1,
+      "repetition_penalty": "none, all arms including greedy",
+      "max_new_tokens": 48
+    },
+    "fixed_causal": {
+      "layer": 15,
+      "rule": "Repair rows of mechanistic_adjacent_question_means.csv, tuning questions only, equal weight per question; L* = step with the largest mean margin increase; M = L* - 1.",
+      "evidence": "15->16 +2.468 (largest), 13->14 +2.370 (runner-up), 17->18 +1.314"
+    },
+    "fixed_lens_rise": {
+      "layer": 24,
+      "rule": "Tuning pairs from pair_selection.json whose correct/wrong baseline top tokens reproduce on this pod. Logit-lens margin = logit(correct_token_id) - logit(wrong_token_id) at prompt + shared_prefix_ids; gap d_L = margin(correct run) - margin(wrong run); rise = d_L - d_(L-1); mean within question, then across questions; L* = argmax over L = 2..25; M = L* - 1.",
+      "peak_step": "24->25",
+      "pairs_reproduced": 744,
+      "pairs_total": 827,
+      "literal_check_layer": 24
+    },
+    "fixed_best": {
+      "layer": 9,
+      "rule": "Highest exact match over all 792 tuning prompts among dola-fixed layers 2..25. Ties -> the higher layer.",
+      "tuning_exact_match": 359
+    },
+    "dynamic_bucket": {
+      "bucket": "8-13",
+      "candidates": [
+        "2-7",
+        "8-13",
+        "14-19",
+        "20-25"
+      ],
+      "rule": "Highest tuning exact match. Ties -> the bucket closer to the final layer.",
+      "tuning_exact_match": 348
+    },
+    "random": {
+      "layer_range": "2-25",
+      "seed": 42,
+      "draw": "one layer per question"
+    },
+    "test_sets": [
+      "test",
+      "always_correct"
+    ],
+    "optional_test_sets": [
+      "mixed_unpatched",
+      "always_wrong_sample_300"
+    ],
+    "selection": {
+      "date": "2026-11-05",
+      "table": "Runs/selection/tuning_sweep.csv",
+      "tuning_greedy_exact_match": 393,
+      "tuning_prompts": 792,
+      "missing_runs": []
+    }
+  }
+}

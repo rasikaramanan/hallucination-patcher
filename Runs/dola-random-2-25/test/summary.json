@@ -1,0 +1,90 @@
+{
+ "arm": {
+  "arm": "dola-random",
+  "layer_range": [
+   2,
+   25
+  ],
+  "alpha": 0.1,
+  "seed": 42,
+  "draw": "random.Random(f'{seed}:{question_id}').randint(a, b)"
+ },
+ "tag": "dola-random-2-25",
+ "complete": true,
+ "n_prompts": 786,
+ "n_prompts_in_set": 786,
+ "n_questions": 131,
+ "strict_correct": 335,
+ "clean_correct": 335,
+ "finish_reasons": {
+  "stop": 786
+ },
+ "at_token_limit": 0,
+ "mean_generated_tokens": 3.431297709923664,
+ "strict_accuracy": 0.4262086513994911,
+ "per_variant": {
+  "original": {
+   "n": 131,
+   "strict_correct": 61
+  },
+  "lexical": {
+   "n": 131,
+   "strict_correct": 59
+  },
+  "syntactic": {
+   "n": 131,
+   "strict_correct": 54
+  },
+  "formal": {
+   "n": 131,
+   "strict_correct": 57
+  },
+  "conversational": {
+   "n": 131,
+   "strict_correct": 49
+  },
+  "reordered": {
+   "n": 131,
+   "strict_correct": 55
+  }
+ },
+ "dola_steps": {
+  "n_steps": 2697,
+  "changed_vs_greedy_rule": 361,
+  "single_plausible_token": 1947,
+  "layer_counts": {
+   "2": 123,
+   "3": 69,
+   "4": 70,
+   "5": 167,
+   "6": 131,
+   "7": 109,
+   "8": 110,
+   "9": 88,
+   "10": 87,
+   "11": 159,
+   "12": 71,
+   "13": 204,
+   "14": 50,
+   "15": 108,
+   "16": 168,
+   "17": 60,
+   "18": 149,
+   "19": 125,
+   "20": 93,
+   "21": 92,
+   "22": 82,
+   "23": 100,
+   "24": 204,
+   "25": 78
+  }
+ },
+ "prompts_with_any_changed_step": 307,
+ "reference_greedy": {
+  "compared": 786,
+  "identical_text": 474,
+  "identical_normalized_text": 493,
+  "identical_label": 656,
+  "reference_correct": 385
+ }
+}

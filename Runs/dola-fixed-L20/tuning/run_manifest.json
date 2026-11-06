@@ -1,0 +1,42 @@
+{
+ "model_id": "google/gemma-3-1b-it",
+ "revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+ "arm": {
+  "arm": "dola-fixed",
+  "layer": 20,
+  "alpha": 0.1,
+  "contrast": true
+ },
+ "tag": "dola-fixed-L20",
+ "set": "tuning",
+ "n_prompts": 792,
+ "prompt_keys_sha256": "445333072076ad90878060f53b605ad21a31be43b19865eca3db83506429ee80",
+ "max_new_tokens": 48,
+ "stop_ids": [
+  1,
+  106
+ ],
+ "versions": {
+  "torch": "2.14.1",
+  "transformers": "5.20.0",
+  "huggingface-hub": "2.2.0"
+ },
+ "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 1g.24gb",
+ "inputs_sha256": {
+  "questions_2000.jsonl": "30ddab5f19d4cc7dc719efbc82dc7ee480c4c7821f31459bfae262fa65428d15",
+  "paraphrases_10000.jsonl": "5bde210a307d1352b0c0512a67d0c54d0c8b7073efac284cf075852e7b1ee72b",
+  "split.json": "05dfa8d9b31a4cb71b6cdc3f8a179479515c10be604121a7f9b844e25bc7b49d"
+ },
+ "code_sha256": {
+  "config.py": "ab8e8e4af0fe0292447f39555d95f79bb0c728c9333f65fb238b502553e8aa14",
+  "load_model.py": "cdb49700d1ac3b37fcfb56bf8e13b4d2a0b2c2c3a9eb581d47c546f8ac5805d0",
+  "scoring.py": "51911bc69939988e4522b2ebc327d360f18295c9c87016cd6391e869f6b7b1d6",
+  "generate.py": "cb89a744a4fa7541eca85f3e9f6c4451b31c886fad0083118b83c9b795bde2a0",
+  "arms/__init__.py": "81122748d226a061f34095ca042846fce981dcbf40243dd3eff3f4b8f2b2f343",
+  "arms/greedy.py": "a08bd77b9e3aec5c9921cc9f95f82fa5b48481cecf1d689af0542d12f611dda0",
+  "arms/dola_common.py": "ac0b9c4658cdfc356587ba4679cf68043cef8fcc95fdb664eb34328b1e3f7906",
+  "arms/dola_fixed.py": "2ca4c3093ab9e77d3d2e71a93ee7eccfe01b0ce929ece8fba565b2211714c7e9",
+  "arms/dola_dynamic.py": "fd1dd6fe76836f974a687a15c1de77e550957797d15fea68b6b9b4ae914d4f9f",
+  "arms/dola_random.py": "74ab857465af5a4080c9a6e3c06231d975ec06af4383896bfa13f5165d8785b4"
+ }
+}

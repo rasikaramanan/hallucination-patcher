@@ -1,0 +1,61 @@
+{
+  "status": "Selection rules fixed BEFORE the tuning sweep. Fill in the null layers from tuning results only, commit, then run test.",
+  "rules_written": "2026-11-05",
+  "model_id": "google/gemma-3-1b-it",
+  "gpu": "RTX PRO 6000 (Blackwell) MIG 24GB pod; all compared runs on this pod",
+  "baseline": "own greedy on the same pod (Runs/greedy/<set>), not the reference answers.csv",
+  "decoding": {
+    "alpha": 0.1,
+    "repetition_penalty": "none, all arms including greedy",
+    "max_new_tokens": 48
+  },
+  "fixed_causal": {
+    "layer": 15,
+    "rule": "Repair rows of mechanistic_adjacent_question_means.csv, tuning questions only, equal weight per question; L* = step with the largest mean margin increase; M = L* - 1.",
+    "evidence": "15->16 +2.468 (largest), 13->14 +2.370 (runner-up), 17->18 +1.314"
+  },
+  "fixed_lens_rise": {
+    "layer": 24,
+    "rule": "Tuning pairs from pair_selection.json whose correct/wrong baseline top tokens reproduce on this pod. Logit-lens margin = logit(correct_token_id) - logit(wrong_token_id) at prompt + shared_prefix_ids; gap d_L = margin(correct run) - margin(wrong run); rise = d_L - d_(L-1); mean within question, then across questions; L* = argmax over L = 2..25; M = L* - 1.",
+    "peak_step": "24->25",
+    "pairs_reproduced": 744,
+    "pairs_total": 827,
+    "literal_check_layer": 24
+  },
+  "fixed_best": {
+    "layer": 9,
+    "rule": "Highest exact match over all 792 tuning prompts among dola-fixed layers 2..25. Ties -> the higher layer.",
+    "tuning_exact_match": 359
+  },
+  "dynamic_bucket": {
+    "bucket": "8-13",
+    "candidates": [
+      "2-7",
+      "8-13",
+      "14-19",
+      "20-25"
+    ],
+    "rule": "Highest tuning exact match. Ties -> the bucket closer to the final layer.",
+    "tuning_exact_match": 348
+  },
+  "random": {
+    "layer_range": "2-25",
+    "seed": 42,
+    "draw": "one layer per question"
+  },
+  "test_sets": [
+    "test",
+    "always_correct"
+  ],
+  "optional_test_sets": [
+    "mixed_unpatched",
+    "always_wrong_sample_300"
+  ],
+  "selection": {
+    "date": "2026-11-05",
+    "table": "Runs/selection/tuning_sweep.csv",
+    "tuning_greedy_exact_match": 393,
+    "tuning_prompts": 792,
+    "missing_runs": []
+  }
+}
