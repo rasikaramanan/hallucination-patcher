@@ -2,9 +2,7 @@
 
 Gemma 3 1B IT · TriviaQA · 2,000 questions × 6 wordings
 
-This is the model-team part of the CSCI 544 project *Where Does Truth Emerge?* The team asks:
-**does the layer where correct-answer support rises most predict where activation patching
-changes the answer?** This repository answers it from the decoding side. It runs DoLa
+This model runs DoLa
 (contrastive layer decoding) with the contrast layer chosen in different ways:
 
 - from the team's activation-patching results (**causal**)
