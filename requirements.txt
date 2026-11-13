@@ -1,0 +1,66 @@
+# DoLa pipeline (Gemma 3 1B IT on CUDA). Versions are pinned to the reference Gemma/CUDA
+# run's lockfile (uv.lock, cuda extra) so greedy answers can match its answers.csv.
+#
+# Needs: Linux x86_64, Python 3.12, NVIDIA GPU with BF16, driver >= 580 (CUDA 13).
+#
+# Fresh pod setup:
+#   export HF_HOME=/workspace/hf        # keep the model cache on the persistent volume
+#   # Pod images ship these built for their own torch; after the torch change they break
+#   # transformers' import ("operator torchvision::nms does not exist"). They aren't needed.
+#   pip uninstall -y torchvision torchaudio flash-attn xformers kernels
+#   pip install -r requirements.txt
+#   hf auth login                        # token must be able to read gated repos (accept the Gemma license first)
+#   python Scripts/load_model.py         # stops if any pinned version differs
+
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# Core: these decide the numerics, tokenization and chat-template rendering.
+torch==2.14.1+cu130
+triton==3.8.0
+transformers==5.20.0
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.2.0
+hf-xet==1.7.0
+jinja2==3.1.6
+markupsafe==3.0.4
+regex==2026.9.29
+numpy==2.5.4
+
+# CUDA libraries resolved with torch 2.14.1+cu130 in the reference lockfile.
+cuda-toolkit==13.0.3.0
+cuda-bindings==13.4.4
+cuda-pathfinder==1.8.3
+nvidia-cublas==13.1.1.3
+nvidia-cuda-cupti==13.0.85
+nvidia-cuda-nvrtc==13.0.88
+nvidia-cuda-runtime==13.0.96
+nvidia-cudnn-cu13==9.24.0.43
+nvidia-cufft==12.0.0.61
+nvidia-cufile==1.15.1.6
+nvidia-curand==10.4.0.35
+nvidia-cusolver==12.0.4.66
+nvidia-cusparse==12.6.3.3
+nvidia-cusparselt-cu13==0.8.1
+nvidia-nccl-cu13==2.30.7
+nvidia-nvjitlink==13.4.92
+nvidia-nvshmem-cu13==3.4.5
+nvidia-nvtx==13.0.85
+
+# Supporting packages, same versions as the lockfile.
+filelock==4.2.0
+fsspec==2026.9.0
+networkx==3.7
+packaging==26.3
+pyyaml==6.0.3
+setuptools==84.0.0
+sympy==1.14.0
+tqdm==4.70.1
+typer==0.27.3
+typing-extensions==4.16.0
+
+# Figures for the evaluation step.
+matplotlib==3.11.2
+
+# Ministral study only: reference tokenizer used by Scripts/check_ministral_2.py (not imported by the pipeline)
+mistral-common==1.13.1
