@@ -1,7 +1,7 @@
-"""Fixed tuning/test split of the patched Gemma questions, plus the test-only question sets.
+"""Fixed tuning/test split of the patched Ministral questions, plus the test-only question sets.
 
-Pool: the 263 questions that have correct/wrong patching pairs in the reference
-Gemma run (Numerical/pair_selection.json). Only these can give a causal or a
+Pool: the 425 questions that have correct/wrong patching pairs in the Ministral
+selection (Numerical/pair_selection.json, from pairs.py). Same method as the Gemma study. Only these can give a causal or a
 lens-rise layer, so only these are split. Every layer and bucket choice uses
 the tuning half; results are reported on the test half.
 
@@ -31,9 +31,10 @@ from config import parse_config  # noqa: E402
 
 SEED = 42
 STYLES = ["original", "lexical", "syntactic", "formal", "conversational", "reordered"]
-# Fingerprint of the reference Gemma run, so Qwen files copied by mistake are rejected.
-EXPECTED = {"model_id": "google/gemma-3-1b-it", "n_questions": 2000, "n_pool": 263, "n_pairs": 1659,
-            "n_mixed": 429, "n_always_correct": 152, "n_always_wrong": 1419}
+# Fingerprint of the Ministral greedy run and pair selection, so files from another model are rejected.
+# (Gemma study: gemma-3-1b-it, pool 263, pairs 1,659, mixed 429, always correct 152, always wrong 1,419.)
+EXPECTED = {"model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16", "n_questions": 2000, "n_pool": 425,
+            "n_pairs": 2627, "n_mixed": 565, "n_always_correct": 403, "n_always_wrong": 1032}
 ALWAYS_WRONG_SAMPLE = 300
 
 
@@ -53,7 +54,7 @@ def build(numerical):
     settings = json.loads(settings_path.read_text(encoding="utf-8"))
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
     selection = json.loads(pairs_path.read_text(encoding="utf-8"))
-    require(settings["model_id"] == EXPECTED["model_id"], f"experiment_settings.json is for {settings['model_id']}, not Gemma.")
+    require(settings["model_id"] == EXPECTED["model_id"], f"experiment_settings.json is for {settings['model_id']}, not {EXPECTED['model_id']}.")
 
     n_correct = {g["question_id"]: g["n_correct"] for g in metrics}
     require(len(n_correct) == len(metrics) == EXPECTED["n_questions"], "answer_question_metrics.json must cover 2,000 unique questions.")
@@ -64,7 +65,7 @@ def build(numerical):
     pool = sorted(pairs_per_question)
     require(len(pool) == selection["n_question_groups"] == EXPECTED["n_pool"]
             and len(selection["pairs"]) == selection["n_pairs"] == EXPECTED["n_pairs"],
-            "pair_selection.json does not match the reference Gemma selection (263 questions, 1,659 pairs).")
+            "pair_selection.json does not match the frozen Ministral selection (425 questions, 2,627 pairs).")
     require(all(qid in n_correct and 0 < n_correct[qid] < 6 for qid in pool), "Every patched question must be mixed.")
 
     strata = defaultdict(list)
@@ -91,12 +92,12 @@ def build(numerical):
     always_correct = sorted(q for q, n in n_correct.items() if n == 6)
     always_wrong = sorted(q for q, n in n_correct.items() if n == 0)
     require(len(mixed) == EXPECTED["n_mixed"] and len(always_correct) == EXPECTED["n_always_correct"]
-            and len(always_wrong) == EXPECTED["n_always_wrong"], "Question-set sizes differ from the reference Gemma run.")
+            and len(always_wrong) == EXPECTED["n_always_wrong"], "Question-set sizes differ from the Ministral greedy run.")
     mixed_unpatched = sorted(set(mixed) - set(pool))
     always_wrong_sample = sorted(random.Random(SEED).sample(always_wrong, ALWAYS_WRONG_SAMPLE))
 
     return {
-        "description": "Tuning/test split of the patched Gemma questions; all layer choices use tuning only.",
+        "description": "Tuning/test split of the patched Ministral questions; all layer choices use tuning only.",
         "model_id": EXPECTED["model_id"],
         "seed": SEED,
         "method": "Stratified by reference n_correct (1-5 of 6 wordings). Within each stratum: sorted IDs, "
