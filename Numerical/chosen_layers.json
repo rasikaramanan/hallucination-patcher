@@ -1,0 +1,56 @@
+{
+  "status": "Selection rules fixed BEFORE the tuning sweep and before the patching results were seen. Fill in the null layers from tuning results only, commit, then run test.",
+  "rules_written": "2026-11-12",
+  "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+  "gpu": "RTX 4000 Ada Generation pod; all compared runs on this GPU type (greedy, patching, lens_rise, DoLa)",
+  "baseline": "own greedy on the same pod (Runs/greedy/all), not another GPU's answers",
+  "decoding": {
+    "alpha": 0.1,
+    "repetition_penalty": "none, all arms including greedy",
+    "max_new_tokens": 48
+  },
+  "fixed_causal": {
+    "layer": 23,
+    "rule": "Repair rows of this study's own patching (patch.py -> patch_analysis.py -> Numerical/mechanistic_adjacent_question_means.csv), tuning questions only, reproduced pairs only, equal weight per question; L* = step with the largest mean margin increase over steps 1->2 .. 24->25, ties -> the higher layer; M = L* - 1. Read from Runs/patching/all/analysis.json tuning_repair_peak.",
+    "evidence": "Tuning (213 questions, 1,296 pairs, all reproduced): 23->24 +0.817 (largest), 24->25 +0.771, 17->18 +0.363 (mid-depth secondary peak). Question bootstrap (2,000 draws, seed 42) of the peak step: 23->24 in 77.5%, 24->25 in 22.5%. Source: Runs/patching/all/analysis.json tuning_repair_peak.",
+    "frozen": "2026-11-13, before lens_rise.py and before any DoLa run"
+  },
+  "fixed_lens_rise": {
+    "layer": null,
+    "rule": "Tuning pairs from pair_selection.json whose correct/wrong baseline top tokens reproduce on this pod. Logit-lens margin = logit(correct_token_id) - logit(wrong_token_id) at prompt + shared_prefix_ids; gap d_L = margin(correct run) - margin(wrong run); rise = d_L - d_(L-1); mean within question, then across questions; L* = argmax over L = 2..25, ties -> the higher layer; M = L* - 1.",
+    "peak_step": null,
+    "pairs_reproduced": null,
+    "pairs_total": null,
+    "literal_check_layer": null
+  },
+  "fixed_best": {
+    "layer": null,
+    "rule": "Highest exact match over all 1,278 tuning prompts among dola-fixed layers 2..25. Ties -> the higher layer.",
+    "tuning_exact_match": null
+  },
+  "dynamic_bucket": {
+    "bucket": null,
+    "candidates": [
+      "2-7",
+      "8-13",
+      "14-19",
+      "20-25"
+    ],
+    "rule": "Highest tuning exact match. Ties -> the bucket closer to the final layer.",
+    "tuning_exact_match": null
+  },
+  "random": {
+    "layer_range": "2-25",
+    "seed": 42,
+    "draw": "one layer per question"
+  },
+  "test_sets": [
+    "test",
+    "always_correct"
+  ],
+  "optional_test_sets": [
+    "mixed_unpatched",
+    "always_wrong_sample_300"
+  ],
+  "selection": null
+}
