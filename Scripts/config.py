@@ -122,6 +122,10 @@ ARGUMENTS = {
         (["--out"], dict(type=Path, help="Output folder (default <runs>/lens_rise/<set>).")),
         (["--limit"], dict(type=int, help="Only the first N pairs (smoke runs).")),
     ],
+    "patch": [
+        (["--out"], dict(type=Path, help="Output folder (default <runs>/patching/all).")),
+        (["--limit"], dict(type=int, help="Only the first N pairs in pair_id order (pilot; use its own --out).")),
+    ],
     "analysis": [
         (["--draws"], dict(type=int, help=f"Bootstrap draws (default {D.draws}).")),
     ],
