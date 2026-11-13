@@ -1,0 +1,32 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 278.65it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 5517.25it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+10 pairs x 6 conditions x 26 layers -> Runs/patching/pilot10
+10/10 pairs (10 new) 59s elapsed, ~0 min left
+reproduced 10/10 pairs; checks passed; mean 5.9s per pair
+  hit rate L1-25 repair             0.116
+  hit rate L1-25 reverse            0.052
+  hit rate L1-25 noop_wrong         1.000
+  hit rate L1-25 noop_correct       1.000
+  hit rate L1-25 unrelated_wrong    0.000
+  hit rate L1-25 unrelated_correct  0.048

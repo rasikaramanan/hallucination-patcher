@@ -1,0 +1,41 @@
+{
+ "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+ "revision": "b6d637bef2393152b3da2b2fde72eecdee30557e",
+ "arm": {
+  "arm": "dola-fixed",
+  "layer": 9,
+  "alpha": 0.1,
+  "contrast": true
+ },
+ "tag": "dola-fixed-L9",
+ "set": "tuning",
+ "n_prompts": 1278,
+ "prompt_keys_sha256": "ddae5ee0e9f9182ebfae507bc245719607bb5854dbbbde6f069d865e65ddae28",
+ "max_new_tokens": 48,
+ "stop_ids": [
+  2
+ ],
+ "versions": {
+  "torch": "2.14.1",
+  "transformers": "5.20.0",
+  "huggingface-hub": "2.2.0"
+ },
+ "device": "NVIDIA RTX 4000 Ada Generation",
+ "inputs_sha256": {
+  "questions_2000.jsonl": "30ddab5f19d4cc7dc719efbc82dc7ee480c4c7821f31459bfae262fa65428d15",
+  "paraphrases_10000.jsonl": "5bde210a307d1352b0c0512a67d0c54d0c8b7073efac284cf075852e7b1ee72b",
+  "split.json": "cc92ff54b2bab228081fcf6cc8fb65895a83849a8f4835700317afaf368152ec"
+ },
+ "code_sha256": {
+  "config.py": "0f65ac40a544b2ec1287a87f5ccf045b15e95c5d83447cbe94738bef7901e632",
+  "load_model.py": "a65ba2457f2866d04d920d042fd67722e2a4121dc4cdc8a5cc542be54c25df39",
+  "scoring.py": "51911bc69939988e4522b2ebc327d360f18295c9c87016cd6391e869f6b7b1d6",
+  "generate.py": "8451bd47fce3bba277c340679f39eb08dbcf0b32f2e7d541dd2b26ca295c6fd4",
+  "arms/__init__.py": "81122748d226a061f34095ca042846fce981dcbf40243dd3eff3f4b8f2b2f343",
+  "arms/greedy.py": "a08bd77b9e3aec5c9921cc9f95f82fa5b48481cecf1d689af0542d12f611dda0",
+  "arms/dola_common.py": "ac0b9c4658cdfc356587ba4679cf68043cef8fcc95fdb664eb34328b1e3f7906",
+  "arms/dola_fixed.py": "2ca4c3093ab9e77d3d2e71a93ee7eccfe01b0ce929ece8fba565b2211714c7e9",
+  "arms/dola_dynamic.py": "fd1dd6fe76836f974a687a15c1de77e550957797d15fea68b6b9b4ae914d4f9f",
+  "arms/dola_random.py": "74ab857465af5a4080c9a6e3c06231d975ec06af4383896bfa13f5165d8785b4"
+ }
+}

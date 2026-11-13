@@ -1,0 +1,43 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 257.68it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3786.72it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+1296 tuning pairs from 213 questions -> 1266 contexts -> /workspace/Mistral_Study/Runs/lens_rise/tuning
+100/1266 contexts, 14s
+200/1266 contexts, 27s
+300/1266 contexts, 41s
+400/1266 contexts, 54s
+500/1266 contexts, 67s
+600/1266 contexts, 81s
+700/1266 contexts, 94s
+800/1266 contexts, 108s
+900/1266 contexts, 121s
+1000/1266 contexts, 134s
+1100/1266 contexts, 148s
+1200/1266 contexts, 162s
+1266/1266 contexts, 170s
+reproduced 1296/1296 pairs (213 questions); peak 24->25 -> layer 24; literal check: 24->25 -> layer 24
+  24->25: +0.998
+  23->24: +0.815
+  22->23: +0.313
+  21->22: +0.266
+  19->20: +0.112

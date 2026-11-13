@@ -1,0 +1,67 @@
+{
+ "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+ "revision": "b6d637bef2393152b3da2b2fde72eecdee30557e",
+ "conditions": {
+  "repair": [
+   "W",
+   "C",
+   "c"
+  ],
+  "reverse": [
+   "C",
+   "W",
+   "w"
+  ],
+  "noop_wrong": [
+   "W",
+   "W",
+   "w"
+  ],
+  "noop_correct": [
+   "C",
+   "C",
+   "c"
+  ],
+  "unrelated_wrong": [
+   "W",
+   "U",
+   "c"
+  ],
+  "unrelated_correct": [
+   "C",
+   "U",
+   "w"
+  ]
+ },
+ "n_layers": 26,
+ "n_pairs": 10,
+ "pair_ids_sha256": "98d73a813622bccfd0e25dff012113863c3b7c22b272b9313eb7c1015e5baec2",
+ "stop_ids": [
+  2
+ ],
+ "versions": {
+  "torch": "2.14.1",
+  "transformers": "5.20.0",
+  "huggingface-hub": "2.2.0"
+ },
+ "device": "NVIDIA RTX 4000 Ada Generation",
+ "inputs_sha256": {
+  "pair_selection.json": "9aecb8abdd46288c4f53048efc457e0802e4b6531c66f58b091e5039fee68c50",
+  "questions_2000.jsonl": "30ddab5f19d4cc7dc719efbc82dc7ee480c4c7821f31459bfae262fa65428d15",
+  "paraphrases_10000.jsonl": "5bde210a307d1352b0c0512a67d0c54d0c8b7073efac284cf075852e7b1ee72b"
+ },
+ "code_sha256": {
+  "config.py": "0f65ac40a544b2ec1287a87f5ccf045b15e95c5d83447cbe94738bef7901e632",
+  "load_model.py": "a65ba2457f2866d04d920d042fd67722e2a4121dc4cdc8a5cc542be54c25df39",
+  "scoring.py": "51911bc69939988e4522b2ebc327d360f18295c9c87016cd6391e869f6b7b1d6",
+  "generate.py": "8451bd47fce3bba277c340679f39eb08dbcf0b32f2e7d541dd2b26ca295c6fd4",
+  "arms/__init__.py": "81122748d226a061f34095ca042846fce981dcbf40243dd3eff3f4b8f2b2f343",
+  "arms/greedy.py": "a08bd77b9e3aec5c9921cc9f95f82fa5b48481cecf1d689af0542d12f611dda0",
+  "arms/dola_common.py": "ac0b9c4658cdfc356587ba4679cf68043cef8fcc95fdb664eb34328b1e3f7906",
+  "arms/dola_fixed.py": "2ca4c3093ab9e77d3d2e71a93ee7eccfe01b0ce929ece8fba565b2211714c7e9",
+  "arms/dola_dynamic.py": "fd1dd6fe76836f974a687a15c1de77e550957797d15fea68b6b9b4ae914d4f9f",
+  "arms/dola_random.py": "74ab857465af5a4080c9a6e3c06231d975ec06af4383896bfa13f5165d8785b4",
+  "patch.py": "0499f9ffd1a55a48fd1f92754e30657097f19413c917a80be51ff6f4b615e38e",
+  "lens_rise.py": "0d9e2eebee83070129a18edbfc7789e8a52bc95849b7425b5f6b285165605f37"
+ }
+}

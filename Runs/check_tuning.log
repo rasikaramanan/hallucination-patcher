@@ -1,0 +1,29 @@
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 268.51it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3966.32it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+self_check: {'prompt_tokens': 33, 'layers_captured': 26, 'hidden_states_entries': 27, 'hidden_states_last_is_post_norm': True, 'greedy_first_token': (12230, 'Dec'), 'greedy_first_logprob': -0.44732004404067993}
+dola-fixed L13, contrast off: {'same': 113} steps
+dola-fixed L13, alpha=1: {'same': 112, 'exact tie': 1} steps
+dola-dynamic 2-25, alpha=1: {'same': 113} steps
+greedy vs reference answers.csv: 30/30 identical texts
+CHECKS PASSED

@@ -1,0 +1,173 @@
+{
+  "set": "always_correct",
+  "baseline": {
+    "run": "your greedy",
+    "role": "baseline",
+    "n_prompts": 2418,
+    "exact_match": 2418,
+    "at_token_limit": 0,
+    "mixed_share": 0.0
+  },
+  "runs": [
+    {
+      "run": "dola-dynamic-8-13",
+      "role": "dynamic",
+      "n_prompts": 2418,
+      "exact_match": 2238,
+      "greedy_exact_match": 2418,
+      "delta_pp": -7.444168734491315,
+      "wrong_to_right": 0,
+      "right_to_wrong": 180,
+      "changed_answers": 344,
+      "at_token_limit": 1,
+      "ci95_low_pp": -9.181141439205955,
+      "ci95_high_pp": -5.748552522746071,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.22332506203473945,
+      "layer_counts": "{\"8\": 3591, \"9\": 1607, \"10\": 1286, \"11\": 1239, \"12\": 957, \"13\": 744}"
+    },
+    {
+      "run": "dola-fixed-L10",
+      "role": "fixed best",
+      "n_prompts": 2418,
+      "exact_match": 2216,
+      "greedy_exact_match": 2418,
+      "delta_pp": -8.354011579818032,
+      "wrong_to_right": 0,
+      "right_to_wrong": 202,
+      "changed_answers": 340,
+      "at_token_limit": 2,
+      "ci95_low_pp": -10.173697270471465,
+      "ci95_high_pp": -6.534325889164599,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.22084367245657568
+    },
+    {
+      "run": "dola-fixed-L23",
+      "role": "fixed causal",
+      "n_prompts": 2418,
+      "exact_match": 1996,
+      "greedy_exact_match": 2418,
+      "delta_pp": -17.452440033085196,
+      "wrong_to_right": 0,
+      "right_to_wrong": 422,
+      "changed_answers": 700,
+      "at_token_limit": 18,
+      "ci95_low_pp": -20.30603804797353,
+      "ci95_high_pp": -14.805624483043838,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.36724565756823824
+    },
+    {
+      "run": "dola-fixed-L24",
+      "role": "fixed lens-rise",
+      "n_prompts": 2418,
+      "exact_match": 1975,
+      "greedy_exact_match": 2418,
+      "delta_pp": -18.320926385442515,
+      "wrong_to_right": 0,
+      "right_to_wrong": 443,
+      "changed_answers": 721,
+      "at_token_limit": 12,
+      "ci95_low_pp": -21.174524400330853,
+      "ci95_high_pp": -15.674110835401159,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.39950372208436724
+    },
+    {
+      "run": "dola-random-2-25",
+      "role": "random",
+      "n_prompts": 2418,
+      "exact_match": 2126,
+      "greedy_exact_match": 2418,
+      "delta_pp": -12.076095947063688,
+      "wrong_to_right": 0,
+      "right_to_wrong": 292,
+      "changed_answers": 489,
+      "at_token_limit": 6,
+      "ci95_low_pp": -14.35070306038048,
+      "ci95_high_pp": -9.842845326716294,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.2630272952853598
+    },
+    {
+      "run": "reference greedy (other GPU)",
+      "role": "noise floor",
+      "n_prompts": 2418,
+      "exact_match": 2418,
+      "greedy_exact_match": 2418,
+      "delta_pp": 0.0,
+      "wrong_to_right": 0,
+      "right_to_wrong": 0,
+      "changed_answers": 0,
+      "at_token_limit": 0,
+      "ci95_low_pp": 0.0,
+      "ci95_high_pp": 0.0,
+      "bootstrap_draws": 2000,
+      "mixed_share": 0.0
+    }
+  ],
+  "skipped": [],
+  "chosen_layers": {
+    "status": "Selection rules fixed BEFORE the tuning sweep and before the patching results were seen. Fill in the null layers from tuning results only, commit, then run test.",
+    "rules_written": "2026-11-12",
+    "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+    "gpu": "RTX 4000 Ada Generation pod; all compared runs on this GPU type (greedy, patching, lens_rise, DoLa)",
+    "baseline": "own greedy on the same pod (Runs/greedy/all), not another GPU's answers",
+    "decoding": {
+      "alpha": 0.1,
+      "repetition_penalty": "none, all arms including greedy",
+      "max_new_tokens": 48
+    },
+    "fixed_causal": {
+      "layer": 23,
+      "rule": "Repair rows of this study's own patching (patch.py -> patch_analysis.py -> Numerical/mechanistic_adjacent_question_means.csv), tuning questions only, reproduced pairs only, equal weight per question; L* = step with the largest mean margin increase over steps 1->2 .. 24->25, ties -> the higher layer; M = L* - 1. Read from Runs/patching/all/analysis.json tuning_repair_peak.",
+      "evidence": "Tuning (213 questions, 1,296 pairs, all reproduced): 23->24 +0.817 (largest), 24->25 +0.771, 17->18 +0.363 (mid-depth secondary peak). Question bootstrap (2,000 draws, seed 42) of the peak step: 23->24 in 77.5%, 24->25 in 22.5%. Source: Runs/patching/all/analysis.json tuning_repair_peak.",
+      "frozen": "2026-11-13, before lens_rise.py and before any DoLa run"
+    },
+    "fixed_lens_rise": {
+      "layer": 24,
+      "rule": "Tuning pairs from pair_selection.json whose correct/wrong baseline top tokens reproduce on this pod. Logit-lens margin = logit(correct_token_id) - logit(wrong_token_id) at prompt + shared_prefix_ids; gap d_L = margin(correct run) - margin(wrong run); rise = d_L - d_(L-1); mean within question, then across questions; L* = argmax over L = 2..25, ties -> the higher layer; M = L* - 1.",
+      "peak_step": "24->25",
+      "pairs_reproduced": 1296,
+      "pairs_total": 1296,
+      "literal_check_layer": 24
+    },
+    "fixed_best": {
+      "layer": 10,
+      "rule": "Highest exact match over all 1,278 tuning prompts among dola-fixed layers 2..25. Ties -> the higher layer.",
+      "tuning_exact_match": 558
+    },
+    "dynamic_bucket": {
+      "bucket": "8-13",
+      "candidates": [
+        "2-7",
+        "8-13",
+        "14-19",
+        "20-25"
+      ],
+      "rule": "Highest tuning exact match. Ties -> the bucket closer to the final layer.",
+      "tuning_exact_match": 518
+    },
+    "random": {
+      "layer_range": "2-25",
+      "seed": 42,
+      "draw": "one layer per question"
+    },
+    "test_sets": [
+      "test",
+      "always_correct"
+    ],
+    "optional_test_sets": [
+      "mixed_unpatched",
+      "always_wrong_sample_300"
+    ],
+    "selection": {
+      "date": "2026-11-13",
+      "table": "Runs/selection/tuning_sweep.csv",
+      "tuning_greedy_exact_match": 617,
+      "tuning_prompts": 1278,
+      "missing_runs": []
+    }
+  }
+}

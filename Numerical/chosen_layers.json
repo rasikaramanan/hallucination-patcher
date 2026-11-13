@@ -16,20 +16,20 @@
     "frozen": "2026-11-13, before lens_rise.py and before any DoLa run"
   },
   "fixed_lens_rise": {
-    "layer": null,
+    "layer": 24,
     "rule": "Tuning pairs from pair_selection.json whose correct/wrong baseline top tokens reproduce on this pod. Logit-lens margin = logit(correct_token_id) - logit(wrong_token_id) at prompt + shared_prefix_ids; gap d_L = margin(correct run) - margin(wrong run); rise = d_L - d_(L-1); mean within question, then across questions; L* = argmax over L = 2..25, ties -> the higher layer; M = L* - 1.",
-    "peak_step": null,
-    "pairs_reproduced": null,
-    "pairs_total": null,
-    "literal_check_layer": null
+    "peak_step": "24->25",
+    "pairs_reproduced": 1296,
+    "pairs_total": 1296,
+    "literal_check_layer": 24
   },
   "fixed_best": {
-    "layer": null,
+    "layer": 10,
     "rule": "Highest exact match over all 1,278 tuning prompts among dola-fixed layers 2..25. Ties -> the higher layer.",
-    "tuning_exact_match": null
+    "tuning_exact_match": 558
   },
   "dynamic_bucket": {
-    "bucket": null,
+    "bucket": "8-13",
     "candidates": [
       "2-7",
       "8-13",
@@ -37,7 +37,7 @@
       "20-25"
     ],
     "rule": "Highest tuning exact match. Ties -> the bucket closer to the final layer.",
-    "tuning_exact_match": null
+    "tuning_exact_match": 518
   },
   "random": {
     "layer_range": "2-25",
@@ -52,5 +52,11 @@
     "mixed_unpatched",
     "always_wrong_sample_300"
   ],
-  "selection": null
+  "selection": {
+    "date": "2026-11-13",
+    "table": "Runs/selection/tuning_sweep.csv",
+    "tuning_greedy_exact_match": 617,
+    "tuning_prompts": 1278,
+    "missing_runs": []
+  }
 }

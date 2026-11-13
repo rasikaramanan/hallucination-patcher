@@ -1,0 +1,1392 @@
+waiting for the 24 fixed tuning runs...
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 225.60it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3893.07it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-dynamic-2-7 on tuning: 1278 prompts -> /workspace/Mistral_Study/Runs/dola-dynamic-2-7/tuning
+25/1278 prompts (25 new) 8s elapsed, ~390s left
+50/1278 prompts (50 new) 13s elapsed, ~329s left
+75/1278 prompts (75 new) 23s elapsed, ~365s left
+100/1278 prompts (100 new) 30s elapsed, ~350s left
+125/1278 prompts (125 new) 37s elapsed, ~340s left
+150/1278 prompts (150 new) 44s elapsed, ~332s left
+175/1278 prompts (175 new) 54s elapsed, ~341s left
+200/1278 prompts (200 new) 61s elapsed, ~330s left
+225/1278 prompts (225 new) 69s elapsed, ~325s left
+250/1278 prompts (250 new) 76s elapsed, ~314s left
+275/1278 prompts (275 new) 81s elapsed, ~296s left
+300/1278 prompts (300 new) 88s elapsed, ~287s left
+325/1278 prompts (325 new) 94s elapsed, ~275s left
+350/1278 prompts (350 new) 101s elapsed, ~267s left
+375/1278 prompts (375 new) 107s elapsed, ~258s left
+400/1278 prompts (400 new) 113s elapsed, ~249s left
+425/1278 prompts (425 new) 121s elapsed, ~244s left
+450/1278 prompts (450 new) 127s elapsed, ~233s left
+475/1278 prompts (475 new) 134s elapsed, ~226s left
+500/1278 prompts (500 new) 140s elapsed, ~218s left
+525/1278 prompts (525 new) 146s elapsed, ~209s left
+550/1278 prompts (550 new) 154s elapsed, ~204s left
+575/1278 prompts (575 new) 162s elapsed, ~198s left
+600/1278 prompts (600 new) 167s elapsed, ~188s left
+625/1278 prompts (625 new) 174s elapsed, ~182s left
+650/1278 prompts (650 new) 181s elapsed, ~174s left
+675/1278 prompts (675 new) 192s elapsed, ~172s left
+700/1278 prompts (700 new) 201s elapsed, ~166s left
+725/1278 prompts (725 new) 209s elapsed, ~160s left
+750/1278 prompts (750 new) 216s elapsed, ~152s left
+775/1278 prompts (775 new) 222s elapsed, ~144s left
+800/1278 prompts (800 new) 230s elapsed, ~138s left
+825/1278 prompts (825 new) 238s elapsed, ~131s left
+850/1278 prompts (850 new) 245s elapsed, ~123s left
+875/1278 prompts (875 new) 251s elapsed, ~116s left
+900/1278 prompts (900 new) 258s elapsed, ~108s left
+925/1278 prompts (925 new) 265s elapsed, ~101s left
+950/1278 prompts (950 new) 273s elapsed, ~94s left
+975/1278 prompts (975 new) 281s elapsed, ~87s left
+1000/1278 prompts (1000 new) 288s elapsed, ~80s left
+1025/1278 prompts (1025 new) 297s elapsed, ~73s left
+1050/1278 prompts (1050 new) 304s elapsed, ~66s left
+1075/1278 prompts (1075 new) 312s elapsed, ~59s left
+1100/1278 prompts (1100 new) 319s elapsed, ~52s left
+1125/1278 prompts (1125 new) 324s elapsed, ~44s left
+1150/1278 prompts (1150 new) 330s elapsed, ~37s left
+1175/1278 prompts (1175 new) 339s elapsed, ~30s left
+1200/1278 prompts (1200 new) 345s elapsed, ~22s left
+1225/1278 prompts (1225 new) 352s elapsed, ~15s left
+1250/1278 prompts (1250 new) 357s elapsed, ~8s left
+1275/1278 prompts (1275 new) 369s elapsed, ~1s left
+1278/1278 prompts (1278 new) 370s elapsed, ~0s left
+exact match 496/1278 (0.3881); stops {'stop': 1273, 'length': 5}; complete: True
+vs reference greedy: identical text 672/1278, identical label 1045/1278; reference correct 617
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 281.64it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3844.67it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-dynamic-8-13 on tuning: 1278 prompts -> /workspace/Mistral_Study/Runs/dola-dynamic-8-13/tuning
+25/1278 prompts (25 new) 8s elapsed, ~384s left
+50/1278 prompts (50 new) 16s elapsed, ~381s left
+75/1278 prompts (75 new) 22s elapsed, ~358s left
+100/1278 prompts (100 new) 29s elapsed, ~347s left
+125/1278 prompts (125 new) 37s elapsed, ~342s left
+150/1278 prompts (150 new) 43s elapsed, ~326s left
+175/1278 prompts (175 new) 52s elapsed, ~329s left
+200/1278 prompts (200 new) 59s elapsed, ~318s left
+225/1278 prompts (225 new) 69s elapsed, ~323s left
+250/1278 prompts (250 new) 76s elapsed, ~312s left
+275/1278 prompts (275 new) 83s elapsed, ~301s left
+300/1278 prompts (300 new) 89s elapsed, ~291s left
+325/1278 prompts (325 new) 94s elapsed, ~277s left
+350/1278 prompts (350 new) 101s elapsed, ~267s left
+375/1278 prompts (375 new) 107s elapsed, ~257s left
+400/1278 prompts (400 new) 112s elapsed, ~247s left
+425/1278 prompts (425 new) 118s elapsed, ~238s left
+450/1278 prompts (450 new) 124s elapsed, ~229s left
+475/1278 prompts (475 new) 131s elapsed, ~221s left
+500/1278 prompts (500 new) 137s elapsed, ~213s left
+525/1278 prompts (525 new) 142s elapsed, ~204s left
+550/1278 prompts (550 new) 151s elapsed, ~200s left
+575/1278 prompts (575 new) 158s elapsed, ~193s left
+600/1278 prompts (600 new) 163s elapsed, ~185s left
+625/1278 prompts (625 new) 169s elapsed, ~177s left
+650/1278 prompts (650 new) 176s elapsed, ~170s left
+675/1278 prompts (675 new) 187s elapsed, ~167s left
+700/1278 prompts (700 new) 196s elapsed, ~162s left
+725/1278 prompts (725 new) 204s elapsed, ~156s left
+750/1278 prompts (750 new) 209s elapsed, ~147s left
+775/1278 prompts (775 new) 215s elapsed, ~140s left
+800/1278 prompts (800 new) 224s elapsed, ~134s left
+825/1278 prompts (825 new) 231s elapsed, ~127s left
+850/1278 prompts (850 new) 236s elapsed, ~119s left
+875/1278 prompts (875 new) 241s elapsed, ~111s left
+900/1278 prompts (900 new) 247s elapsed, ~104s left
+925/1278 prompts (925 new) 253s elapsed, ~96s left
+950/1278 prompts (950 new) 261s elapsed, ~90s left
+975/1278 prompts (975 new) 267s elapsed, ~83s left
+1000/1278 prompts (1000 new) 275s elapsed, ~76s left
+1025/1278 prompts (1025 new) 286s elapsed, ~70s left
+1050/1278 prompts (1050 new) 293s elapsed, ~64s left
+1075/1278 prompts (1075 new) 300s elapsed, ~57s left
+1100/1278 prompts (1100 new) 306s elapsed, ~49s left
+1125/1278 prompts (1125 new) 312s elapsed, ~42s left
+1150/1278 prompts (1150 new) 317s elapsed, ~35s left
+1175/1278 prompts (1175 new) 325s elapsed, ~28s left
+1200/1278 prompts (1200 new) 333s elapsed, ~22s left
+1225/1278 prompts (1225 new) 339s elapsed, ~15s left
+1250/1278 prompts (1250 new) 344s elapsed, ~8s left
+1275/1278 prompts (1275 new) 350s elapsed, ~1s left
+1278/1278 prompts (1278 new) 351s elapsed, ~0s left
+exact match 518/1278 (0.4053); stops {'stop': 1273, 'length': 5}; complete: True
+vs reference greedy: identical text 695/1278, identical label 1043/1278; reference correct 617
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 245.25it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4029.95it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-dynamic-14-19 on tuning: 1278 prompts -> /workspace/Mistral_Study/Runs/dola-dynamic-14-19/tuning
+25/1278 prompts (25 new) 9s elapsed, ~451s left
+50/1278 prompts (50 new) 17s elapsed, ~411s left
+75/1278 prompts (75 new) 27s elapsed, ~435s left
+100/1278 prompts (100 new) 35s elapsed, ~416s left
+125/1278 prompts (125 new) 45s elapsed, ~417s left
+150/1278 prompts (150 new) 52s elapsed, ~395s left
+175/1278 prompts (175 new) 63s elapsed, ~400s left
+200/1278 prompts (200 new) 73s elapsed, ~396s left
+225/1278 prompts (225 new) 84s elapsed, ~392s left
+250/1278 prompts (250 new) 91s elapsed, ~374s left
+275/1278 prompts (275 new) 98s elapsed, ~356s left
+300/1278 prompts (300 new) 107s elapsed, ~348s left
+325/1278 prompts (325 new) 112s elapsed, ~328s left
+350/1278 prompts (350 new) 120s elapsed, ~318s left
+375/1278 prompts (375 new) 127s elapsed, ~305s left
+400/1278 prompts (400 new) 132s elapsed, ~291s left
+425/1278 prompts (425 new) 144s elapsed, ~288s left
+450/1278 prompts (450 new) 150s elapsed, ~276s left
+475/1278 prompts (475 new) 158s elapsed, ~267s left
+500/1278 prompts (500 new) 163s elapsed, ~254s left
+525/1278 prompts (525 new) 169s elapsed, ~242s left
+550/1278 prompts (550 new) 179s elapsed, ~237s left
+575/1278 prompts (575 new) 187s elapsed, ~229s left
+600/1278 prompts (600 new) 192s elapsed, ~217s left
+625/1278 prompts (625 new) 201s elapsed, ~210s left
+650/1278 prompts (650 new) 206s elapsed, ~199s left
+675/1278 prompts (675 new) 217s elapsed, ~194s left
+700/1278 prompts (700 new) 226s elapsed, ~186s left
+725/1278 prompts (725 new) 236s elapsed, ~180s left
+750/1278 prompts (750 new) 243s elapsed, ~171s left
+775/1278 prompts (775 new) 249s elapsed, ~161s left
+800/1278 prompts (800 new) 257s elapsed, ~154s left
+825/1278 prompts (825 new) 266s elapsed, ~146s left
+850/1278 prompts (850 new) 272s elapsed, ~137s left
+875/1278 prompts (875 new) 277s elapsed, ~128s left
+900/1278 prompts (900 new) 283s elapsed, ~119s left
+925/1278 prompts (925 new) 291s elapsed, ~111s left
+950/1278 prompts (950 new) 299s elapsed, ~103s left
+975/1278 prompts (975 new) 305s elapsed, ~95s left
+1000/1278 prompts (1000 new) 312s elapsed, ~87s left
+1025/1278 prompts (1025 new) 322s elapsed, ~80s left
+1050/1278 prompts (1050 new) 329s elapsed, ~71s left
+1075/1278 prompts (1075 new) 336s elapsed, ~63s left
+1100/1278 prompts (1100 new) 344s elapsed, ~56s left
+1125/1278 prompts (1125 new) 349s elapsed, ~47s left
+1150/1278 prompts (1150 new) 354s elapsed, ~39s left
+1175/1278 prompts (1175 new) 365s elapsed, ~32s left
+1200/1278 prompts (1200 new) 372s elapsed, ~24s left
+1225/1278 prompts (1225 new) 380s elapsed, ~16s left
+1250/1278 prompts (1250 new) 385s elapsed, ~9s left
+1275/1278 prompts (1275 new) 391s elapsed, ~1s left
+1278/1278 prompts (1278 new) 392s elapsed, ~0s left
+exact match 486/1278 (0.3803); stops {'stop': 1269, 'length': 9}; complete: True
+vs reference greedy: identical text 596/1278, identical label 991/1278; reference correct 617
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 368.10it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4797.49it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-dynamic-20-25 on tuning: 1278 prompts -> /workspace/Mistral_Study/Runs/dola-dynamic-20-25/tuning
+25/1278 prompts (25 new) 11s elapsed, ~555s left
+50/1278 prompts (50 new) 18s elapsed, ~438s left
+75/1278 prompts (75 new) 30s elapsed, ~480s left
+100/1278 prompts (100 new) 38s elapsed, ~447s left
+125/1278 prompts (125 new) 49s elapsed, ~448s left
+150/1278 prompts (150 new) 57s elapsed, ~426s left
+175/1278 prompts (175 new) 75s elapsed, ~473s left
+200/1278 prompts (200 new) 88s elapsed, ~474s left
+225/1278 prompts (225 new) 96s elapsed, ~450s left
+250/1278 prompts (250 new) 104s elapsed, ~428s left
+275/1278 prompts (275 new) 111s elapsed, ~404s left
+300/1278 prompts (300 new) 118s elapsed, ~384s left
+325/1278 prompts (325 new) 124s elapsed, ~364s left
+350/1278 prompts (350 new) 139s elapsed, ~368s left
+375/1278 prompts (375 new) 148s elapsed, ~355s left
+400/1278 prompts (400 new) 153s elapsed, ~336s left
+425/1278 prompts (425 new) 167s elapsed, ~334s left
+450/1278 prompts (450 new) 174s elapsed, ~319s left
+475/1278 prompts (475 new) 184s elapsed, ~310s left
+500/1278 prompts (500 new) 189s elapsed, ~294s left
+525/1278 prompts (525 new) 195s elapsed, ~280s left
+550/1278 prompts (550 new) 203s elapsed, ~268s left
+575/1278 prompts (575 new) 211s elapsed, ~257s left
+600/1278 prompts (600 new) 216s elapsed, ~244s left
+625/1278 prompts (625 new) 226s elapsed, ~237s left
+650/1278 prompts (650 new) 233s elapsed, ~225s left
+675/1278 prompts (675 new) 247s elapsed, ~221s left
+700/1278 prompts (700 new) 261s elapsed, ~216s left
+725/1278 prompts (725 new) 274s elapsed, ~209s left
+750/1278 prompts (750 new) 283s elapsed, ~199s left
+775/1278 prompts (775 new) 291s elapsed, ~189s left
+800/1278 prompts (800 new) 302s elapsed, ~181s left
+825/1278 prompts (825 new) 311s elapsed, ~171s left
+850/1278 prompts (850 new) 318s elapsed, ~160s left
+875/1278 prompts (875 new) 330s elapsed, ~152s left
+900/1278 prompts (900 new) 337s elapsed, ~142s left
+925/1278 prompts (925 new) 343s elapsed, ~131s left
+950/1278 prompts (950 new) 352s elapsed, ~122s left
+975/1278 prompts (975 new) 361s elapsed, ~112s left
+1000/1278 prompts (1000 new) 371s elapsed, ~103s left
+1025/1278 prompts (1025 new) 379s elapsed, ~94s left
+1050/1278 prompts (1050 new) 386s elapsed, ~84s left
+1075/1278 prompts (1075 new) 394s elapsed, ~74s left
+1100/1278 prompts (1100 new) 401s elapsed, ~65s left
+1125/1278 prompts (1125 new) 409s elapsed, ~56s left
+1150/1278 prompts (1150 new) 417s elapsed, ~46s left
+1175/1278 prompts (1175 new) 428s elapsed, ~38s left
+1200/1278 prompts (1200 new) 436s elapsed, ~28s left
+1225/1278 prompts (1225 new) 444s elapsed, ~19s left
+1250/1278 prompts (1250 new) 450s elapsed, ~10s left
+1275/1278 prompts (1275 new) 457s elapsed, ~1s left
+1278/1278 prompts (1278 new) 458s elapsed, ~0s left
+exact match 457/1278 (0.3576); stops {'stop': 1251, 'length': 27}; complete: True
+vs reference greedy: identical text 512/1278, identical label 956/1278; reference correct 617
+tuning: 1278 prompts; your greedy exact match 617
+run                         EM   d_pp  w->r  r->w  changed  limit
+dola-fixed-L2              501  -9.08    57   173      593      7
+dola-fixed-L3              507  -8.61    65   175      605      7
+dola-fixed-L4              528  -6.96    82   171      638      7
+dola-fixed-L5              513  -8.14    81   185      628      7
+dola-fixed-L6              492  -9.78    80   205      636      4
+dola-fixed-L7              517  -7.82    82   182      610      3
+dola-fixed-L8              527  -7.04    73   163      587      5
+dola-fixed-L9              519  -7.67    62   160      578      3
+dola-fixed-L10             558  -4.62    90   149      590      3
+dola-fixed-L11             532  -6.65    86   171      618      4
+dola-fixed-L12             525  -7.20    89   181      635      6
+dola-fixed-L13             519  -7.67    86   184      639      8
+dola-fixed-L14             489 -10.02    80   208      671      8
+dola-fixed-L15             493  -9.70    76   200      673      4
+dola-fixed-L16             501  -9.08    86   202      707     14
+dola-fixed-L17             493  -9.70    85   209      717     15
+dola-fixed-L18             488 -10.09    88   217      731     11
+dola-fixed-L19             456 -12.60    77   238      747     25
+dola-fixed-L20             463 -12.05    79   233      761     22
+dola-fixed-L21             443 -13.62    81   255      793     22
+dola-fixed-L22             440 -13.85    81   258      794     26
+dola-fixed-L23             429 -14.71    79   267      807     29
+dola-fixed-L24             404 -16.67    80   293      864     34
+dola-fixed-L25             420 -15.41   106   303      894     10
+dola-dynamic-2-7           496  -9.47    56   177      606      5
+dola-dynamic-8-13          518  -7.75    68   167      583      5
+dola-dynamic-14-19         486 -10.25    78   209      682     10
+dola-dynamic-20-25         457 -12.52    81   241      766     27
+fixed best -> layer 10 | dynamic -> bucket 8-13 | fixed causal -> layer 23 | lens-rise -> layer 24
+Updated /workspace/Mistral_Study/Numerical/chosen_layers.json. Commit it before any test run.
+Fri Nov 13 10:14:59 UTC 2026
+4bded10e986d91cf757b071cba30392fd42588dab107aa6f6bef3f43f1f5b797  Numerical/chosen_layers.json
+best=10 bucket=8-13 lens=24 causal=23
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 334.39it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4052.83it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-fixed-L10 on test: 1272 prompts -> /workspace/Mistral_Study/Runs/dola-fixed-L10/test
+25/1272 prompts (25 new) 5s elapsed, ~252s left
+50/1272 prompts (50 new) 10s elapsed, ~241s left
+75/1272 prompts (75 new) 16s elapsed, ~249s left
+100/1272 prompts (100 new) 20s elapsed, ~233s left
+125/1272 prompts (125 new) 24s elapsed, ~217s left
+150/1272 prompts (150 new) 28s elapsed, ~211s left
+175/1272 prompts (175 new) 32s elapsed, ~202s left
+200/1272 prompts (200 new) 38s elapsed, ~202s left
+225/1272 prompts (225 new) 43s elapsed, ~198s left
+250/1272 prompts (250 new) 48s elapsed, ~194s left
+275/1272 prompts (275 new) 53s elapsed, ~194s left
+300/1272 prompts (300 new) 57s elapsed, ~186s left
+325/1272 prompts (325 new) 62s elapsed, ~180s left
+350/1272 prompts (350 new) 67s elapsed, ~176s left
+375/1272 prompts (375 new) 72s elapsed, ~172s left
+400/1272 prompts (400 new) 77s elapsed, ~168s left
+425/1272 prompts (425 new) 82s elapsed, ~164s left
+450/1272 prompts (450 new) 87s elapsed, ~159s left
+475/1272 prompts (475 new) 91s elapsed, ~153s left
+500/1272 prompts (500 new) 97s elapsed, ~150s left
+525/1272 prompts (525 new) 102s elapsed, ~145s left
+550/1272 prompts (550 new) 110s elapsed, ~145s left
+575/1272 prompts (575 new) 116s elapsed, ~140s left
+600/1272 prompts (600 new) 120s elapsed, ~135s left
+625/1272 prompts (625 new) 125s elapsed, ~129s left
+650/1272 prompts (650 new) 130s elapsed, ~125s left
+675/1272 prompts (675 new) 135s elapsed, ~119s left
+700/1272 prompts (700 new) 140s elapsed, ~114s left
+725/1272 prompts (725 new) 146s elapsed, ~110s left
+750/1272 prompts (750 new) 151s elapsed, ~105s left
+775/1272 prompts (775 new) 156s elapsed, ~100s left
+800/1272 prompts (800 new) 160s elapsed, ~95s left
+825/1272 prompts (825 new) 165s elapsed, ~90s left
+850/1272 prompts (850 new) 170s elapsed, ~84s left
+875/1272 prompts (875 new) 175s elapsed, ~79s left
+900/1272 prompts (900 new) 178s elapsed, ~74s left
+925/1272 prompts (925 new) 185s elapsed, ~69s left
+950/1272 prompts (950 new) 190s elapsed, ~64s left
+975/1272 prompts (975 new) 195s elapsed, ~59s left
+1000/1272 prompts (1000 new) 200s elapsed, ~54s left
+1025/1272 prompts (1025 new) 206s elapsed, ~50s left
+1050/1272 prompts (1050 new) 210s elapsed, ~44s left
+1075/1272 prompts (1075 new) 214s elapsed, ~39s left
+1100/1272 prompts (1100 new) 219s elapsed, ~34s left
+1125/1272 prompts (1125 new) 223s elapsed, ~29s left
+1150/1272 prompts (1150 new) 230s elapsed, ~24s left
+1175/1272 prompts (1175 new) 233s elapsed, ~19s left
+1200/1272 prompts (1200 new) 238s elapsed, ~14s left
+1225/1272 prompts (1225 new) 242s elapsed, ~9s left
+1250/1272 prompts (1250 new) 247s elapsed, ~4s left
+1272/1272 prompts (1272 new) 253s elapsed, ~0s left
+exact match 465/1272 (0.3656); stops {'stop': 1270, 'length': 2}; complete: True
+vs reference greedy: identical text 635/1272, identical label 996/1272; reference correct 615
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 272.18it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4331.14it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-fixed-L23 on test: 1272 prompts -> /workspace/Mistral_Study/Runs/dola-fixed-L23/test
+25/1272 prompts (25 new) 7s elapsed, ~355s left
+50/1272 prompts (50 new) 14s elapsed, ~334s left
+75/1272 prompts (75 new) 22s elapsed, ~356s left
+100/1272 prompts (100 new) 29s elapsed, ~336s left
+125/1272 prompts (125 new) 33s elapsed, ~299s left
+150/1272 prompts (150 new) 41s elapsed, ~303s left
+175/1272 prompts (175 new) 45s elapsed, ~282s left
+200/1272 prompts (200 new) 54s elapsed, ~290s left
+225/1272 prompts (225 new) 67s elapsed, ~310s left
+250/1272 prompts (250 new) 73s elapsed, ~300s left
+275/1272 prompts (275 new) 79s elapsed, ~286s left
+300/1272 prompts (300 new) 83s elapsed, ~270s left
+325/1272 prompts (325 new) 89s elapsed, ~259s left
+350/1272 prompts (350 new) 94s elapsed, ~247s left
+375/1272 prompts (375 new) 103s elapsed, ~246s left
+400/1272 prompts (400 new) 115s elapsed, ~250s left
+425/1272 prompts (425 new) 122s elapsed, ~244s left
+450/1272 prompts (450 new) 131s elapsed, ~240s left
+475/1272 prompts (475 new) 137s elapsed, ~229s left
+500/1272 prompts (500 new) 145s elapsed, ~224s left
+525/1272 prompts (525 new) 156s elapsed, ~221s left
+550/1272 prompts (550 new) 166s elapsed, ~218s left
+575/1272 prompts (575 new) 174s elapsed, ~211s left
+600/1272 prompts (600 new) 180s elapsed, ~201s left
+625/1272 prompts (625 new) 185s elapsed, ~192s left
+650/1272 prompts (650 new) 190s elapsed, ~182s left
+675/1272 prompts (675 new) 197s elapsed, ~174s left
+700/1272 prompts (700 new) 203s elapsed, ~166s left
+725/1272 prompts (725 new) 211s elapsed, ~159s left
+750/1272 prompts (750 new) 217s elapsed, ~151s left
+775/1272 prompts (775 new) 224s elapsed, ~144s left
+800/1272 prompts (800 new) 231s elapsed, ~136s left
+825/1272 prompts (825 new) 237s elapsed, ~128s left
+850/1272 prompts (850 new) 241s elapsed, ~120s left
+875/1272 prompts (875 new) 246s elapsed, ~112s left
+900/1272 prompts (900 new) 262s elapsed, ~108s left
+925/1272 prompts (925 new) 270s elapsed, ~101s left
+950/1272 prompts (950 new) 277s elapsed, ~94s left
+975/1272 prompts (975 new) 283s elapsed, ~86s left
+1000/1272 prompts (1000 new) 289s elapsed, ~78s left
+1025/1272 prompts (1025 new) 296s elapsed, ~71s left
+1050/1272 prompts (1050 new) 302s elapsed, ~64s left
+1075/1272 prompts (1075 new) 309s elapsed, ~57s left
+1100/1272 prompts (1100 new) 314s elapsed, ~49s left
+1125/1272 prompts (1125 new) 319s elapsed, ~42s left
+1150/1272 prompts (1150 new) 330s elapsed, ~35s left
+1175/1272 prompts (1175 new) 337s elapsed, ~28s left
+1200/1272 prompts (1200 new) 342s elapsed, ~21s left
+1225/1272 prompts (1225 new) 347s elapsed, ~13s left
+1250/1272 prompts (1250 new) 354s elapsed, ~6s left
+1272/1272 prompts (1272 new) 362s elapsed, ~0s left
+exact match 381/1272 (0.2995); stops {'stop': 1230, 'length': 42}; complete: True
+vs reference greedy: identical text 416/1272, identical label 878/1272; reference correct 615
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 242.93it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3816.31it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-fixed-L24 on test: 1272 prompts -> /workspace/Mistral_Study/Runs/dola-fixed-L24/test
+25/1272 prompts (25 new) 8s elapsed, ~417s left
+50/1272 prompts (50 new) 20s elapsed, ~500s left
+75/1272 prompts (75 new) 29s elapsed, ~467s left
+100/1272 prompts (100 new) 36s elapsed, ~420s left
+125/1272 prompts (125 new) 41s elapsed, ~374s left
+150/1272 prompts (150 new) 46s elapsed, ~343s left
+175/1272 prompts (175 new) 51s elapsed, ~317s left
+200/1272 prompts (200 new) 61s elapsed, ~325s left
+225/1272 prompts (225 new) 71s elapsed, ~330s left
+250/1272 prompts (250 new) 78s elapsed, ~317s left
+275/1272 prompts (275 new) 84s elapsed, ~303s left
+300/1272 prompts (300 new) 88s elapsed, ~285s left
+325/1272 prompts (325 new) 96s elapsed, ~278s left
+350/1272 prompts (350 new) 101s elapsed, ~267s left
+375/1272 prompts (375 new) 111s elapsed, ~265s left
+400/1272 prompts (400 new) 122s elapsed, ~267s left
+425/1272 prompts (425 new) 130s elapsed, ~258s left
+450/1272 prompts (450 new) 137s elapsed, ~250s left
+475/1272 prompts (475 new) 142s elapsed, ~238s left
+500/1272 prompts (500 new) 147s elapsed, ~227s left
+525/1272 prompts (525 new) 159s elapsed, ~226s left
+550/1272 prompts (550 new) 172s elapsed, ~225s left
+575/1272 prompts (575 new) 179s elapsed, ~218s left
+600/1272 prompts (600 new) 185s elapsed, ~207s left
+625/1272 prompts (625 new) 190s elapsed, ~197s left
+650/1272 prompts (650 new) 194s elapsed, ~186s left
+675/1272 prompts (675 new) 201s elapsed, ~177s left
+700/1272 prompts (700 new) 207s elapsed, ~169s left
+725/1272 prompts (725 new) 217s elapsed, ~163s left
+750/1272 prompts (750 new) 222s elapsed, ~155s left
+775/1272 prompts (775 new) 228s elapsed, ~146s left
+800/1272 prompts (800 new) 234s elapsed, ~138s left
+825/1272 prompts (825 new) 240s elapsed, ~130s left
+850/1272 prompts (850 new) 245s elapsed, ~122s left
+875/1272 prompts (875 new) 251s elapsed, ~114s left
+900/1272 prompts (900 new) 264s elapsed, ~109s left
+925/1272 prompts (925 new) 272s elapsed, ~102s left
+950/1272 prompts (950 new) 278s elapsed, ~94s left
+975/1272 prompts (975 new) 285s elapsed, ~87s left
+1000/1272 prompts (1000 new) 291s elapsed, ~79s left
+1025/1272 prompts (1025 new) 297s elapsed, ~71s left
+1050/1272 prompts (1050 new) 301s elapsed, ~64s left
+1075/1272 prompts (1075 new) 306s elapsed, ~56s left
+1100/1272 prompts (1100 new) 312s elapsed, ~49s left
+1125/1272 prompts (1125 new) 318s elapsed, ~41s left
+1150/1272 prompts (1150 new) 325s elapsed, ~34s left
+1175/1272 prompts (1175 new) 331s elapsed, ~27s left
+1200/1272 prompts (1200 new) 336s elapsed, ~20s left
+1225/1272 prompts (1225 new) 341s elapsed, ~13s left
+1250/1272 prompts (1250 new) 348s elapsed, ~6s left
+1272/1272 prompts (1272 new) 354s elapsed, ~0s left
+exact match 372/1272 (0.2925); stops {'stop': 1244, 'length': 28}; complete: True
+vs reference greedy: identical text 395/1272, identical label 885/1272; reference correct 615
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 230.01it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3983.08it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-dynamic-8-13 on test: 1272 prompts -> /workspace/Mistral_Study/Runs/dola-dynamic-8-13/test
+25/1272 prompts (25 new) 9s elapsed, ~452s left
+50/1272 prompts (50 new) 15s elapsed, ~364s left
+75/1272 prompts (75 new) 28s elapsed, ~446s left
+100/1272 prompts (100 new) 34s elapsed, ~401s left
+125/1272 prompts (125 new) 39s elapsed, ~357s left
+150/1272 prompts (150 new) 46s elapsed, ~341s left
+175/1272 prompts (175 new) 51s elapsed, ~322s left
+200/1272 prompts (200 new) 57s elapsed, ~307s left
+225/1272 prompts (225 new) 65s elapsed, ~305s left
+250/1272 prompts (250 new) 72s elapsed, ~296s left
+275/1272 prompts (275 new) 80s elapsed, ~291s left
+300/1272 prompts (300 new) 85s elapsed, ~276s left
+325/1272 prompts (325 new) 91s elapsed, ~264s left
+350/1272 prompts (350 new) 98s elapsed, ~258s left
+375/1272 prompts (375 new) 105s elapsed, ~252s left
+400/1272 prompts (400 new) 112s elapsed, ~244s left
+425/1272 prompts (425 new) 120s elapsed, ~240s left
+450/1272 prompts (450 new) 130s elapsed, ~237s left
+475/1272 prompts (475 new) 136s elapsed, ~228s left
+500/1272 prompts (500 new) 143s elapsed, ~221s left
+525/1272 prompts (525 new) 149s elapsed, ~212s left
+550/1272 prompts (550 new) 163s elapsed, ~214s left
+575/1272 prompts (575 new) 172s elapsed, ~208s left
+600/1272 prompts (600 new) 179s elapsed, ~201s left
+625/1272 prompts (625 new) 185s elapsed, ~192s left
+650/1272 prompts (650 new) 191s elapsed, ~183s left
+675/1272 prompts (675 new) 198s elapsed, ~175s left
+700/1272 prompts (700 new) 203s elapsed, ~166s left
+725/1272 prompts (725 new) 210s elapsed, ~158s left
+750/1272 prompts (750 new) 217s elapsed, ~151s left
+775/1272 prompts (775 new) 224s elapsed, ~143s left
+800/1272 prompts (800 new) 229s elapsed, ~135s left
+825/1272 prompts (825 new) 236s elapsed, ~128s left
+850/1272 prompts (850 new) 242s elapsed, ~120s left
+875/1272 prompts (875 new) 248s elapsed, ~113s left
+900/1272 prompts (900 new) 255s elapsed, ~105s left
+925/1272 prompts (925 new) 263s elapsed, ~99s left
+950/1272 prompts (950 new) 270s elapsed, ~92s left
+975/1272 prompts (975 new) 277s elapsed, ~85s left
+1000/1272 prompts (1000 new) 285s elapsed, ~77s left
+1025/1272 prompts (1025 new) 293s elapsed, ~71s left
+1050/1272 prompts (1050 new) 300s elapsed, ~64s left
+1075/1272 prompts (1075 new) 306s elapsed, ~56s left
+1100/1272 prompts (1100 new) 311s elapsed, ~49s left
+1125/1272 prompts (1125 new) 317s elapsed, ~41s left
+1150/1272 prompts (1150 new) 325s elapsed, ~34s left
+1175/1272 prompts (1175 new) 330s elapsed, ~27s left
+1200/1272 prompts (1200 new) 336s elapsed, ~20s left
+1225/1272 prompts (1225 new) 343s elapsed, ~13s left
+1250/1272 prompts (1250 new) 349s elapsed, ~6s left
+1272/1272 prompts (1272 new) 356s elapsed, ~0s left
+exact match 458/1272 (0.3601); stops {'stop': 1269, 'length': 3}; complete: True
+vs reference greedy: identical text 616/1272, identical label 977/1272; reference correct 615
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 283.09it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3614.74it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-random-2-25 on test: 1272 prompts -> /workspace/Mistral_Study/Runs/dola-random-2-25/test
+25/1272 prompts (25 new) 7s elapsed, ~339s left
+50/1272 prompts (50 new) 12s elapsed, ~302s left
+75/1272 prompts (75 new) 18s elapsed, ~284s left
+100/1272 prompts (100 new) 22s elapsed, ~262s left
+125/1272 prompts (125 new) 27s elapsed, ~247s left
+150/1272 prompts (150 new) 33s elapsed, ~247s left
+175/1272 prompts (175 new) 37s elapsed, ~231s left
+200/1272 prompts (200 new) 45s elapsed, ~242s left
+225/1272 prompts (225 new) 56s elapsed, ~260s left
+250/1272 prompts (250 new) 61s elapsed, ~250s left
+275/1272 prompts (275 new) 67s elapsed, ~241s left
+300/1272 prompts (300 new) 72s elapsed, ~234s left
+325/1272 prompts (325 new) 78s elapsed, ~229s left
+350/1272 prompts (350 new) 84s elapsed, ~222s left
+375/1272 prompts (375 new) 89s elapsed, ~213s left
+400/1272 prompts (400 new) 94s elapsed, ~205s left
+425/1272 prompts (425 new) 100s elapsed, ~198s left
+450/1272 prompts (450 new) 106s elapsed, ~195s left
+475/1272 prompts (475 new) 112s elapsed, ~188s left
+500/1272 prompts (500 new) 121s elapsed, ~187s left
+525/1272 prompts (525 new) 128s elapsed, ~182s left
+550/1272 prompts (550 new) 134s elapsed, ~176s left
+575/1272 prompts (575 new) 139s elapsed, ~168s left
+600/1272 prompts (600 new) 144s elapsed, ~161s left
+625/1272 prompts (625 new) 148s elapsed, ~154s left
+650/1272 prompts (650 new) 153s elapsed, ~146s left
+675/1272 prompts (675 new) 158s elapsed, ~139s left
+700/1272 prompts (700 new) 162s elapsed, ~132s left
+725/1272 prompts (725 new) 169s elapsed, ~127s left
+750/1272 prompts (750 new) 174s elapsed, ~121s left
+775/1272 prompts (775 new) 179s elapsed, ~115s left
+800/1272 prompts (800 new) 185s elapsed, ~109s left
+825/1272 prompts (825 new) 189s elapsed, ~103s left
+850/1272 prompts (850 new) 194s elapsed, ~96s left
+875/1272 prompts (875 new) 198s elapsed, ~90s left
+900/1272 prompts (900 new) 205s elapsed, ~85s left
+925/1272 prompts (925 new) 211s elapsed, ~79s left
+950/1272 prompts (950 new) 217s elapsed, ~74s left
+975/1272 prompts (975 new) 222s elapsed, ~68s left
+1000/1272 prompts (1000 new) 227s elapsed, ~62s left
+1025/1272 prompts (1025 new) 232s elapsed, ~56s left
+1050/1272 prompts (1050 new) 239s elapsed, ~51s left
+1075/1272 prompts (1075 new) 245s elapsed, ~45s left
+1100/1272 prompts (1100 new) 249s elapsed, ~39s left
+1125/1272 prompts (1125 new) 254s elapsed, ~33s left
+1150/1272 prompts (1150 new) 261s elapsed, ~28s left
+1175/1272 prompts (1175 new) 264s elapsed, ~22s left
+1200/1272 prompts (1200 new) 269s elapsed, ~16s left
+1225/1272 prompts (1225 new) 273s elapsed, ~10s left
+1250/1272 prompts (1250 new) 279s elapsed, ~5s left
+1272/1272 prompts (1272 new) 284s elapsed, ~0s left
+exact match 472/1272 (0.3711); stops {'stop': 1263, 'length': 9}; complete: True
+vs reference greedy: identical text 555/1272, identical label 949/1272; reference correct 615
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 453.65it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3959.79it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-fixed-L10 on always_correct: 2418 prompts -> /workspace/Mistral_Study/Runs/dola-fixed-L10/always_correct
+25/2418 prompts (25 new) 6s elapsed, ~584s left
+50/2418 prompts (50 new) 9s elapsed, ~445s left
+75/2418 prompts (75 new) 13s elapsed, ~411s left
+100/2418 prompts (100 new) 17s elapsed, ~387s left
+125/2418 prompts (125 new) 21s elapsed, ~378s left
+150/2418 prompts (150 new) 24s elapsed, ~366s left
+175/2418 prompts (175 new) 28s elapsed, ~357s left
+200/2418 prompts (200 new) 32s elapsed, ~354s left
+225/2418 prompts (225 new) 36s elapsed, ~347s left
+250/2418 prompts (250 new) 40s elapsed, ~347s left
+275/2418 prompts (275 new) 44s elapsed, ~347s left
+300/2418 prompts (300 new) 49s elapsed, ~346s left
+325/2418 prompts (325 new) 53s elapsed, ~339s left
+350/2418 prompts (350 new) 57s elapsed, ~339s left
+375/2418 prompts (375 new) 61s elapsed, ~333s left
+400/2418 prompts (400 new) 65s elapsed, ~327s left
+425/2418 prompts (425 new) 68s elapsed, ~321s left
+450/2418 prompts (450 new) 73s elapsed, ~319s left
+475/2418 prompts (475 new) 77s elapsed, ~317s left
+500/2418 prompts (500 new) 82s elapsed, ~316s left
+525/2418 prompts (525 new) 87s elapsed, ~313s left
+550/2418 prompts (550 new) 93s elapsed, ~315s left
+575/2418 prompts (575 new) 97s elapsed, ~311s left
+600/2418 prompts (600 new) 101s elapsed, ~306s left
+625/2418 prompts (625 new) 105s elapsed, ~302s left
+650/2418 prompts (650 new) 110s elapsed, ~298s left
+675/2418 prompts (675 new) 114s elapsed, ~294s left
+700/2418 prompts (700 new) 118s elapsed, ~291s left
+725/2418 prompts (725 new) 122s elapsed, ~285s left
+750/2418 prompts (750 new) 129s elapsed, ~287s left
+775/2418 prompts (775 new) 134s elapsed, ~284s left
+800/2418 prompts (800 new) 139s elapsed, ~281s left
+825/2418 prompts (825 new) 144s elapsed, ~277s left
+850/2418 prompts (850 new) 148s elapsed, ~272s left
+875/2418 prompts (875 new) 152s elapsed, ~267s left
+900/2418 prompts (900 new) 155s elapsed, ~262s left
+925/2418 prompts (925 new) 159s elapsed, ~257s left
+950/2418 prompts (950 new) 163s elapsed, ~251s left
+975/2418 prompts (975 new) 166s elapsed, ~246s left
+1000/2418 prompts (1000 new) 171s elapsed, ~242s left
+1025/2418 prompts (1025 new) 174s elapsed, ~237s left
+1050/2418 prompts (1050 new) 178s elapsed, ~232s left
+1075/2418 prompts (1075 new) 182s elapsed, ~228s left
+1100/2418 prompts (1100 new) 186s elapsed, ~223s left
+1125/2418 prompts (1125 new) 191s elapsed, ~219s left
+1150/2418 prompts (1150 new) 196s elapsed, ~216s left
+1175/2418 prompts (1175 new) 200s elapsed, ~212s left
+1200/2418 prompts (1200 new) 205s elapsed, ~208s left
+1225/2418 prompts (1225 new) 208s elapsed, ~203s left
+1250/2418 prompts (1250 new) 212s elapsed, ~198s left
+1275/2418 prompts (1275 new) 217s elapsed, ~194s left
+1300/2418 prompts (1300 new) 222s elapsed, ~191s left
+1325/2418 prompts (1325 new) 227s elapsed, ~187s left
+1350/2418 prompts (1350 new) 231s elapsed, ~183s left
+1375/2418 prompts (1375 new) 236s elapsed, ~179s left
+1400/2418 prompts (1400 new) 240s elapsed, ~175s left
+1425/2418 prompts (1425 new) 244s elapsed, ~170s left
+1450/2418 prompts (1450 new) 250s elapsed, ~167s left
+1475/2418 prompts (1475 new) 254s elapsed, ~162s left
+1500/2418 prompts (1500 new) 258s elapsed, ~158s left
+1525/2418 prompts (1525 new) 262s elapsed, ~154s left
+1550/2418 prompts (1550 new) 267s elapsed, ~150s left
+1575/2418 prompts (1575 new) 272s elapsed, ~145s left
+1600/2418 prompts (1600 new) 277s elapsed, ~141s left
+1625/2418 prompts (1625 new) 281s elapsed, ~137s left
+1650/2418 prompts (1650 new) 285s elapsed, ~133s left
+1675/2418 prompts (1675 new) 290s elapsed, ~129s left
+1700/2418 prompts (1700 new) 294s elapsed, ~124s left
+1725/2418 prompts (1725 new) 298s elapsed, ~120s left
+1750/2418 prompts (1750 new) 303s elapsed, ~115s left
+1775/2418 prompts (1775 new) 307s elapsed, ~111s left
+1800/2418 prompts (1800 new) 311s elapsed, ~107s left
+1825/2418 prompts (1825 new) 315s elapsed, ~102s left
+1850/2418 prompts (1850 new) 319s elapsed, ~98s left
+1875/2418 prompts (1875 new) 323s elapsed, ~94s left
+1900/2418 prompts (1900 new) 327s elapsed, ~89s left
+1925/2418 prompts (1925 new) 331s elapsed, ~85s left
+1950/2418 prompts (1950 new) 335s elapsed, ~80s left
+1975/2418 prompts (1975 new) 340s elapsed, ~76s left
+2000/2418 prompts (2000 new) 344s elapsed, ~72s left
+2025/2418 prompts (2025 new) 347s elapsed, ~67s left
+2050/2418 prompts (2050 new) 353s elapsed, ~63s left
+2075/2418 prompts (2075 new) 357s elapsed, ~59s left
+2100/2418 prompts (2100 new) 362s elapsed, ~55s left
+2125/2418 prompts (2125 new) 366s elapsed, ~50s left
+2150/2418 prompts (2150 new) 372s elapsed, ~46s left
+2175/2418 prompts (2175 new) 376s elapsed, ~42s left
+2200/2418 prompts (2200 new) 380s elapsed, ~38s left
+2225/2418 prompts (2225 new) 385s elapsed, ~33s left
+2250/2418 prompts (2250 new) 389s elapsed, ~29s left
+2275/2418 prompts (2275 new) 393s elapsed, ~25s left
+2300/2418 prompts (2300 new) 397s elapsed, ~20s left
+2325/2418 prompts (2325 new) 403s elapsed, ~16s left
+2350/2418 prompts (2350 new) 407s elapsed, ~12s left
+2375/2418 prompts (2375 new) 410s elapsed, ~7s left
+2400/2418 prompts (2400 new) 413s elapsed, ~3s left
+2418/2418 prompts (2418 new) 417s elapsed, ~0s left
+exact match 2216/2418 (0.9165); stops {'stop': 2416, 'length': 2}; complete: True
+vs reference greedy: identical text 2078/2418, identical label 2216/2418; reference correct 2418
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 297.72it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4019.51it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-fixed-L23 on always_correct: 2418 prompts -> /workspace/Mistral_Study/Runs/dola-fixed-L23/always_correct
+25/2418 prompts (25 new) 5s elapsed, ~509s left
+50/2418 prompts (50 new) 9s elapsed, ~440s left
+75/2418 prompts (75 new) 13s elapsed, ~412s left
+100/2418 prompts (100 new) 18s elapsed, ~411s left
+125/2418 prompts (125 new) 24s elapsed, ~432s left
+150/2418 prompts (150 new) 28s elapsed, ~419s left
+175/2418 prompts (175 new) 31s elapsed, ~403s left
+200/2418 prompts (200 new) 37s elapsed, ~410s left
+225/2418 prompts (225 new) 42s elapsed, ~407s left
+250/2418 prompts (250 new) 47s elapsed, ~406s left
+275/2418 prompts (275 new) 52s elapsed, ~404s left
+300/2418 prompts (300 new) 56s elapsed, ~398s left
+325/2418 prompts (325 new) 60s elapsed, ~388s left
+350/2418 prompts (350 new) 65s elapsed, ~387s left
+375/2418 prompts (375 new) 69s elapsed, ~377s left
+400/2418 prompts (400 new) 73s elapsed, ~369s left
+425/2418 prompts (425 new) 78s elapsed, ~364s left
+450/2418 prompts (450 new) 82s elapsed, ~359s left
+475/2418 prompts (475 new) 88s elapsed, ~359s left
+500/2418 prompts (500 new) 94s elapsed, ~359s left
+525/2418 prompts (525 new) 98s elapsed, ~354s left
+550/2418 prompts (550 new) 107s elapsed, ~363s left
+575/2418 prompts (575 new) 113s elapsed, ~364s left
+600/2418 prompts (600 new) 118s elapsed, ~357s left
+625/2418 prompts (625 new) 124s elapsed, ~355s left
+650/2418 prompts (650 new) 129s elapsed, ~350s left
+675/2418 prompts (675 new) 133s elapsed, ~345s left
+700/2418 prompts (700 new) 139s elapsed, ~341s left
+725/2418 prompts (725 new) 143s elapsed, ~333s left
+750/2418 prompts (750 new) 152s elapsed, ~337s left
+775/2418 prompts (775 new) 158s elapsed, ~334s left
+800/2418 prompts (800 new) 163s elapsed, ~330s left
+825/2418 prompts (825 new) 170s elapsed, ~329s left
+850/2418 prompts (850 new) 174s elapsed, ~322s left
+875/2418 prompts (875 new) 179s elapsed, ~316s left
+900/2418 prompts (900 new) 183s elapsed, ~309s left
+925/2418 prompts (925 new) 187s elapsed, ~302s left
+950/2418 prompts (950 new) 191s elapsed, ~295s left
+975/2418 prompts (975 new) 195s elapsed, ~288s left
+1000/2418 prompts (1000 new) 200s elapsed, ~283s left
+1025/2418 prompts (1025 new) 204s elapsed, ~277s left
+1050/2418 prompts (1050 new) 208s elapsed, ~271s left
+1075/2418 prompts (1075 new) 212s elapsed, ~265s left
+1100/2418 prompts (1100 new) 217s elapsed, ~260s left
+1125/2418 prompts (1125 new) 222s elapsed, ~255s left
+1150/2418 prompts (1150 new) 228s elapsed, ~252s left
+1175/2418 prompts (1175 new) 232s elapsed, ~246s left
+1200/2418 prompts (1200 new) 237s elapsed, ~240s left
+1225/2418 prompts (1225 new) 242s elapsed, ~236s left
+1250/2418 prompts (1250 new) 248s elapsed, ~232s left
+1275/2418 prompts (1275 new) 253s elapsed, ~227s left
+1300/2418 prompts (1300 new) 260s elapsed, ~224s left
+1325/2418 prompts (1325 new) 265s elapsed, ~219s left
+1350/2418 prompts (1350 new) 270s elapsed, ~213s left
+1375/2418 prompts (1375 new) 275s elapsed, ~208s left
+1400/2418 prompts (1400 new) 281s elapsed, ~204s left
+1425/2418 prompts (1425 new) 288s elapsed, ~201s left
+1450/2418 prompts (1450 new) 294s elapsed, ~196s left
+1475/2418 prompts (1475 new) 301s elapsed, ~192s left
+1500/2418 prompts (1500 new) 305s elapsed, ~187s left
+1525/2418 prompts (1525 new) 312s elapsed, ~183s left
+1550/2418 prompts (1550 new) 321s elapsed, ~180s left
+1575/2418 prompts (1575 new) 326s elapsed, ~175s left
+1600/2418 prompts (1600 new) 331s elapsed, ~169s left
+1625/2418 prompts (1625 new) 336s elapsed, ~164s left
+1650/2418 prompts (1650 new) 341s elapsed, ~159s left
+1675/2418 prompts (1675 new) 348s elapsed, ~154s left
+1700/2418 prompts (1700 new) 354s elapsed, ~149s left
+1725/2418 prompts (1725 new) 359s elapsed, ~144s left
+1750/2418 prompts (1750 new) 366s elapsed, ~140s left
+1775/2418 prompts (1775 new) 370s elapsed, ~134s left
+1800/2418 prompts (1800 new) 375s elapsed, ~129s left
+1825/2418 prompts (1825 new) 380s elapsed, ~124s left
+1850/2418 prompts (1850 new) 384s elapsed, ~118s left
+1875/2418 prompts (1875 new) 390s elapsed, ~113s left
+1900/2418 prompts (1900 new) 396s elapsed, ~108s left
+1925/2418 prompts (1925 new) 399s elapsed, ~102s left
+1950/2418 prompts (1950 new) 404s elapsed, ~97s left
+1975/2418 prompts (1975 new) 409s elapsed, ~92s left
+2000/2418 prompts (2000 new) 413s elapsed, ~86s left
+2025/2418 prompts (2025 new) 417s elapsed, ~81s left
+2050/2418 prompts (2050 new) 423s elapsed, ~76s left
+2075/2418 prompts (2075 new) 427s elapsed, ~71s left
+2100/2418 prompts (2100 new) 431s elapsed, ~65s left
+2125/2418 prompts (2125 new) 435s elapsed, ~60s left
+2150/2418 prompts (2150 new) 441s elapsed, ~55s left
+2175/2418 prompts (2175 new) 446s elapsed, ~50s left
+2200/2418 prompts (2200 new) 451s elapsed, ~45s left
+2225/2418 prompts (2225 new) 456s elapsed, ~40s left
+2250/2418 prompts (2250 new) 462s elapsed, ~35s left
+2275/2418 prompts (2275 new) 468s elapsed, ~29s left
+2300/2418 prompts (2300 new) 472s elapsed, ~24s left
+2325/2418 prompts (2325 new) 478s elapsed, ~19s left
+2350/2418 prompts (2350 new) 483s elapsed, ~14s left
+2375/2418 prompts (2375 new) 486s elapsed, ~9s left
+2400/2418 prompts (2400 new) 490s elapsed, ~4s left
+2418/2418 prompts (2418 new) 494s elapsed, ~0s left
+exact match 1996/2418 (0.8255); stops {'stop': 2400, 'length': 18}; complete: True
+vs reference greedy: identical text 1718/2418, identical label 1996/2418; reference correct 2418
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 317.57it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4076.08it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-fixed-L24 on always_correct: 2418 prompts -> /workspace/Mistral_Study/Runs/dola-fixed-L24/always_correct
+25/2418 prompts (25 new) 5s elapsed, ~502s left
+50/2418 prompts (50 new) 9s elapsed, ~440s left
+75/2418 prompts (75 new) 14s elapsed, ~446s left
+100/2418 prompts (100 new) 19s elapsed, ~433s left
+125/2418 prompts (125 new) 23s elapsed, ~422s left
+150/2418 prompts (150 new) 28s elapsed, ~417s left
+175/2418 prompts (175 new) 31s elapsed, ~400s left
+200/2418 prompts (200 new) 36s elapsed, ~396s left
+225/2418 prompts (225 new) 41s elapsed, ~398s left
+250/2418 prompts (250 new) 46s elapsed, ~397s left
+275/2418 prompts (275 new) 50s elapsed, ~386s left
+300/2418 prompts (300 new) 55s elapsed, ~385s left
+325/2418 prompts (325 new) 58s elapsed, ~375s left
+350/2418 prompts (350 new) 63s elapsed, ~372s left
+375/2418 prompts (375 new) 67s elapsed, ~363s left
+400/2418 prompts (400 new) 70s elapsed, ~355s left
+425/2418 prompts (425 new) 74s elapsed, ~347s left
+450/2418 prompts (450 new) 79s elapsed, ~344s left
+475/2418 prompts (475 new) 84s elapsed, ~345s left
+500/2418 prompts (500 new) 90s elapsed, ~344s left
+525/2418 prompts (525 new) 95s elapsed, ~344s left
+550/2418 prompts (550 new) 101s elapsed, ~344s left
+575/2418 prompts (575 new) 109s elapsed, ~348s left
+600/2418 prompts (600 new) 113s elapsed, ~341s left
+625/2418 prompts (625 new) 117s elapsed, ~337s left
+650/2418 prompts (650 new) 123s elapsed, ~336s left
+675/2418 prompts (675 new) 130s elapsed, ~337s left
+700/2418 prompts (700 new) 136s elapsed, ~333s left
+725/2418 prompts (725 new) 139s elapsed, ~325s left
+750/2418 prompts (750 new) 147s elapsed, ~327s left
+775/2418 prompts (775 new) 154s elapsed, ~327s left
+800/2418 prompts (800 new) 159s elapsed, ~322s left
+825/2418 prompts (825 new) 167s elapsed, ~322s left
+850/2418 prompts (850 new) 171s elapsed, ~315s left
+875/2418 prompts (875 new) 175s elapsed, ~309s left
+900/2418 prompts (900 new) 179s elapsed, ~302s left
+925/2418 prompts (925 new) 183s elapsed, ~296s left
+950/2418 prompts (950 new) 187s elapsed, ~289s left
+975/2418 prompts (975 new) 191s elapsed, ~282s left
+1000/2418 prompts (1000 new) 195s elapsed, ~277s left
+1025/2418 prompts (1025 new) 199s elapsed, ~271s left
+1050/2418 prompts (1050 new) 203s elapsed, ~265s left
+1075/2418 prompts (1075 new) 207s elapsed, ~259s left
+1100/2418 prompts (1100 new) 211s elapsed, ~253s left
+1125/2418 prompts (1125 new) 216s elapsed, ~248s left
+1150/2418 prompts (1150 new) 222s elapsed, ~245s left
+1175/2418 prompts (1175 new) 226s elapsed, ~239s left
+1200/2418 prompts (1200 new) 232s elapsed, ~235s left
+1225/2418 prompts (1225 new) 236s elapsed, ~229s left
+1250/2418 prompts (1250 new) 240s elapsed, ~224s left
+1275/2418 prompts (1275 new) 244s elapsed, ~219s left
+1300/2418 prompts (1300 new) 253s elapsed, ~218s left
+1325/2418 prompts (1325 new) 257s elapsed, ~212s left
+1350/2418 prompts (1350 new) 262s elapsed, ~207s left
+1375/2418 prompts (1375 new) 267s elapsed, ~203s left
+1400/2418 prompts (1400 new) 272s elapsed, ~198s left
+1425/2418 prompts (1425 new) 277s elapsed, ~193s left
+1450/2418 prompts (1450 new) 283s elapsed, ~189s left
+1475/2418 prompts (1475 new) 288s elapsed, ~184s left
+1500/2418 prompts (1500 new) 292s elapsed, ~179s left
+1525/2418 prompts (1525 new) 297s elapsed, ~174s left
+1550/2418 prompts (1550 new) 308s elapsed, ~172s left
+1575/2418 prompts (1575 new) 314s elapsed, ~168s left
+1600/2418 prompts (1600 new) 319s elapsed, ~163s left
+1625/2418 prompts (1625 new) 324s elapsed, ~158s left
+1650/2418 prompts (1650 new) 328s elapsed, ~153s left
+1675/2418 prompts (1675 new) 334s elapsed, ~148s left
+1700/2418 prompts (1700 new) 340s elapsed, ~143s left
+1725/2418 prompts (1725 new) 346s elapsed, ~139s left
+1750/2418 prompts (1750 new) 352s elapsed, ~134s left
+1775/2418 prompts (1775 new) 356s elapsed, ~129s left
+1800/2418 prompts (1800 new) 360s elapsed, ~124s left
+1825/2418 prompts (1825 new) 366s elapsed, ~119s left
+1850/2418 prompts (1850 new) 370s elapsed, ~114s left
+1875/2418 prompts (1875 new) 375s elapsed, ~109s left
+1900/2418 prompts (1900 new) 379s elapsed, ~103s left
+1925/2418 prompts (1925 new) 382s elapsed, ~98s left
+1950/2418 prompts (1950 new) 387s elapsed, ~93s left
+1975/2418 prompts (1975 new) 392s elapsed, ~88s left
+2000/2418 prompts (2000 new) 397s elapsed, ~83s left
+2025/2418 prompts (2025 new) 400s elapsed, ~78s left
+2050/2418 prompts (2050 new) 404s elapsed, ~73s left
+2075/2418 prompts (2075 new) 410s elapsed, ~68s left
+2100/2418 prompts (2100 new) 414s elapsed, ~63s left
+2125/2418 prompts (2125 new) 418s elapsed, ~58s left
+2150/2418 prompts (2150 new) 424s elapsed, ~53s left
+2175/2418 prompts (2175 new) 429s elapsed, ~48s left
+2200/2418 prompts (2200 new) 433s elapsed, ~43s left
+2225/2418 prompts (2225 new) 438s elapsed, ~38s left
+2250/2418 prompts (2250 new) 445s elapsed, ~33s left
+2275/2418 prompts (2275 new) 449s elapsed, ~28s left
+2300/2418 prompts (2300 new) 453s elapsed, ~23s left
+2325/2418 prompts (2325 new) 459s elapsed, ~18s left
+2350/2418 prompts (2350 new) 463s elapsed, ~13s left
+2375/2418 prompts (2375 new) 467s elapsed, ~8s left
+2400/2418 prompts (2400 new) 471s elapsed, ~4s left
+2418/2418 prompts (2418 new) 474s elapsed, ~0s left
+exact match 1975/2418 (0.8168); stops {'stop': 2406, 'length': 12}; complete: True
+vs reference greedy: identical text 1697/2418, identical label 1975/2418; reference correct 2418
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 249.51it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3817.64it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-dynamic-8-13 on always_correct: 2418 prompts -> /workspace/Mistral_Study/Runs/dola-dynamic-8-13/always_correct
+25/2418 prompts (25 new) 6s elapsed, ~618s left
+50/2418 prompts (50 new) 11s elapsed, ~506s left
+75/2418 prompts (75 new) 16s elapsed, ~494s left
+100/2418 prompts (100 new) 20s elapsed, ~473s left
+125/2418 prompts (125 new) 26s elapsed, ~471s left
+150/2418 prompts (150 new) 30s elapsed, ~459s left
+175/2418 prompts (175 new) 35s elapsed, ~448s left
+200/2418 prompts (200 new) 40s elapsed, ~443s left
+225/2418 prompts (225 new) 45s elapsed, ~439s left
+250/2418 prompts (250 new) 51s elapsed, ~440s left
+275/2418 prompts (275 new) 57s elapsed, ~443s left
+300/2418 prompts (300 new) 63s elapsed, ~445s left
+325/2418 prompts (325 new) 68s elapsed, ~435s left
+350/2418 prompts (350 new) 74s elapsed, ~436s left
+375/2418 prompts (375 new) 79s elapsed, ~428s left
+400/2418 prompts (400 new) 83s elapsed, ~421s left
+425/2418 prompts (425 new) 88s elapsed, ~413s left
+450/2418 prompts (450 new) 94s elapsed, ~412s left
+475/2418 prompts (475 new) 100s elapsed, ~409s left
+500/2418 prompts (500 new) 105s elapsed, ~403s left
+525/2418 prompts (525 new) 110s elapsed, ~397s left
+550/2418 prompts (550 new) 117s elapsed, ~399s left
+575/2418 prompts (575 new) 124s elapsed, ~397s left
+600/2418 prompts (600 new) 129s elapsed, ~390s left
+625/2418 prompts (625 new) 134s elapsed, ~386s left
+650/2418 prompts (650 new) 140s elapsed, ~381s left
+675/2418 prompts (675 new) 145s elapsed, ~375s left
+700/2418 prompts (700 new) 151s elapsed, ~371s left
+725/2418 prompts (725 new) 156s elapsed, ~364s left
+750/2418 prompts (750 new) 161s elapsed, ~358s left
+775/2418 prompts (775 new) 167s elapsed, ~354s left
+800/2418 prompts (800 new) 173s elapsed, ~350s left
+825/2418 prompts (825 new) 179s elapsed, ~346s left
+850/2418 prompts (850 new) 185s elapsed, ~341s left
+875/2418 prompts (875 new) 190s elapsed, ~334s left
+900/2418 prompts (900 new) 194s elapsed, ~327s left
+925/2418 prompts (925 new) 199s elapsed, ~321s left
+950/2418 prompts (950 new) 203s elapsed, ~314s left
+975/2418 prompts (975 new) 208s elapsed, ~308s left
+1000/2418 prompts (1000 new) 214s elapsed, ~303s left
+1025/2418 prompts (1025 new) 218s elapsed, ~297s left
+1050/2418 prompts (1050 new) 224s elapsed, ~291s left
+1075/2418 prompts (1075 new) 229s elapsed, ~286s left
+1100/2418 prompts (1100 new) 234s elapsed, ~280s left
+1125/2418 prompts (1125 new) 239s elapsed, ~274s left
+1150/2418 prompts (1150 new) 244s elapsed, ~269s left
+1175/2418 prompts (1175 new) 249s elapsed, ~263s left
+1200/2418 prompts (1200 new) 254s elapsed, ~258s left
+1225/2418 prompts (1225 new) 259s elapsed, ~252s left
+1250/2418 prompts (1250 new) 264s elapsed, ~247s left
+1275/2418 prompts (1275 new) 270s elapsed, ~242s left
+1300/2418 prompts (1300 new) 278s elapsed, ~239s left
+1325/2418 prompts (1325 new) 285s elapsed, ~235s left
+1350/2418 prompts (1350 new) 291s elapsed, ~230s left
+1375/2418 prompts (1375 new) 297s elapsed, ~225s left
+1400/2418 prompts (1400 new) 303s elapsed, ~220s left
+1425/2418 prompts (1425 new) 309s elapsed, ~215s left
+1450/2418 prompts (1450 new) 315s elapsed, ~210s left
+1475/2418 prompts (1475 new) 320s elapsed, ~205s left
+1500/2418 prompts (1500 new) 325s elapsed, ~199s left
+1525/2418 prompts (1525 new) 330s elapsed, ~193s left
+1550/2418 prompts (1550 new) 337s elapsed, ~188s left
+1575/2418 prompts (1575 new) 342s elapsed, ~183s left
+1600/2418 prompts (1600 new) 349s elapsed, ~178s left
+1625/2418 prompts (1625 new) 354s elapsed, ~173s left
+1650/2418 prompts (1650 new) 360s elapsed, ~167s left
+1675/2418 prompts (1675 new) 365s elapsed, ~162s left
+1700/2418 prompts (1700 new) 372s elapsed, ~157s left
+1725/2418 prompts (1725 new) 376s elapsed, ~151s left
+1750/2418 prompts (1750 new) 382s elapsed, ~146s left
+1775/2418 prompts (1775 new) 387s elapsed, ~140s left
+1800/2418 prompts (1800 new) 393s elapsed, ~135s left
+1825/2418 prompts (1825 new) 398s elapsed, ~129s left
+1850/2418 prompts (1850 new) 403s elapsed, ~124s left
+1875/2418 prompts (1875 new) 409s elapsed, ~118s left
+1900/2418 prompts (1900 new) 414s elapsed, ~113s left
+1925/2418 prompts (1925 new) 419s elapsed, ~107s left
+1950/2418 prompts (1950 new) 424s elapsed, ~102s left
+1975/2418 prompts (1975 new) 431s elapsed, ~97s left
+2000/2418 prompts (2000 new) 436s elapsed, ~91s left
+2025/2418 prompts (2025 new) 441s elapsed, ~86s left
+2050/2418 prompts (2050 new) 445s elapsed, ~80s left
+2075/2418 prompts (2075 new) 451s elapsed, ~74s left
+2100/2418 prompts (2100 new) 456s elapsed, ~69s left
+2125/2418 prompts (2125 new) 461s elapsed, ~64s left
+2150/2418 prompts (2150 new) 469s elapsed, ~58s left
+2175/2418 prompts (2175 new) 474s elapsed, ~53s left
+2200/2418 prompts (2200 new) 480s elapsed, ~48s left
+2225/2418 prompts (2225 new) 486s elapsed, ~42s left
+2250/2418 prompts (2250 new) 491s elapsed, ~37s left
+2275/2418 prompts (2275 new) 497s elapsed, ~31s left
+2300/2418 prompts (2300 new) 502s elapsed, ~26s left
+2325/2418 prompts (2325 new) 509s elapsed, ~20s left
+2350/2418 prompts (2350 new) 514s elapsed, ~15s left
+2375/2418 prompts (2375 new) 518s elapsed, ~9s left
+2400/2418 prompts (2400 new) 523s elapsed, ~4s left
+2418/2418 prompts (2418 new) 527s elapsed, ~0s left
+exact match 2238/2418 (0.9256); stops {'stop': 2417, 'length': 1}; complete: True
+vs reference greedy: identical text 2074/2418, identical label 2238/2418; reference correct 2418
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 291.78it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 4217.21it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+dola-random-2-25 on always_correct: 2418 prompts -> /workspace/Mistral_Study/Runs/dola-random-2-25/always_correct
+25/2418 prompts (25 new) 6s elapsed, ~540s left
+50/2418 prompts (50 new) 9s elapsed, ~432s left
+75/2418 prompts (75 new) 13s elapsed, ~401s left
+100/2418 prompts (100 new) 17s elapsed, ~385s left
+125/2418 prompts (125 new) 21s elapsed, ~381s left
+150/2418 prompts (150 new) 25s elapsed, ~376s left
+175/2418 prompts (175 new) 29s elapsed, ~365s left
+200/2418 prompts (200 new) 32s elapsed, ~360s left
+225/2418 prompts (225 new) 36s elapsed, ~354s left
+250/2418 prompts (250 new) 41s elapsed, ~356s left
+275/2418 prompts (275 new) 45s elapsed, ~350s left
+300/2418 prompts (300 new) 49s elapsed, ~349s left
+325/2418 prompts (325 new) 53s elapsed, ~341s left
+350/2418 prompts (350 new) 58s elapsed, ~341s left
+375/2418 prompts (375 new) 61s elapsed, ~335s left
+400/2418 prompts (400 new) 65s elapsed, ~329s left
+425/2418 prompts (425 new) 69s elapsed, ~323s left
+450/2418 prompts (450 new) 73s elapsed, ~320s left
+475/2418 prompts (475 new) 79s elapsed, ~322s left
+500/2418 prompts (500 new) 84s elapsed, ~322s left
+525/2418 prompts (525 new) 88s elapsed, ~317s left
+550/2418 prompts (550 new) 93s elapsed, ~315s left
+575/2418 prompts (575 new) 97s elapsed, ~311s left
+600/2418 prompts (600 new) 101s elapsed, ~307s left
+625/2418 prompts (625 new) 106s elapsed, ~303s left
+650/2418 prompts (650 new) 111s elapsed, ~303s left
+675/2418 prompts (675 new) 117s elapsed, ~301s left
+700/2418 prompts (700 new) 122s elapsed, ~298s left
+725/2418 prompts (725 new) 125s elapsed, ~292s left
+750/2418 prompts (750 new) 133s elapsed, ~296s left
+775/2418 prompts (775 new) 139s elapsed, ~295s left
+800/2418 prompts (800 new) 144s elapsed, ~292s left
+825/2418 prompts (825 new) 152s elapsed, ~293s left
+850/2418 prompts (850 new) 156s elapsed, ~288s left
+875/2418 prompts (875 new) 160s elapsed, ~282s left
+900/2418 prompts (900 new) 163s elapsed, ~276s left
+925/2418 prompts (925 new) 167s elapsed, ~270s left
+950/2418 prompts (950 new) 171s elapsed, ~264s left
+975/2418 prompts (975 new) 175s elapsed, ~259s left
+1000/2418 prompts (1000 new) 179s elapsed, ~254s left
+1025/2418 prompts (1025 new) 183s elapsed, ~248s left
+1050/2418 prompts (1050 new) 187s elapsed, ~243s left
+1075/2418 prompts (1075 new) 191s elapsed, ~238s left
+1100/2418 prompts (1100 new) 195s elapsed, ~233s left
+1125/2418 prompts (1125 new) 199s elapsed, ~229s left
+1150/2418 prompts (1150 new) 204s elapsed, ~225s left
+1175/2418 prompts (1175 new) 208s elapsed, ~220s left
+1200/2418 prompts (1200 new) 213s elapsed, ~216s left
+1225/2418 prompts (1225 new) 217s elapsed, ~211s left
+1250/2418 prompts (1250 new) 221s elapsed, ~206s left
+1275/2418 prompts (1275 new) 225s elapsed, ~202s left
+1300/2418 prompts (1300 new) 231s elapsed, ~198s left
+1325/2418 prompts (1325 new) 236s elapsed, ~194s left
+1350/2418 prompts (1350 new) 240s elapsed, ~190s left
+1375/2418 prompts (1375 new) 245s elapsed, ~186s left
+1400/2418 prompts (1400 new) 251s elapsed, ~183s left
+1425/2418 prompts (1425 new) 256s elapsed, ~178s left
+1450/2418 prompts (1450 new) 262s elapsed, ~175s left
+1475/2418 prompts (1475 new) 267s elapsed, ~170s left
+1500/2418 prompts (1500 new) 271s elapsed, ~166s left
+1525/2418 prompts (1525 new) 275s elapsed, ~161s left
+1550/2418 prompts (1550 new) 281s elapsed, ~157s left
+1575/2418 prompts (1575 new) 286s elapsed, ~153s left
+1600/2418 prompts (1600 new) 291s elapsed, ~149s left
+1625/2418 prompts (1625 new) 296s elapsed, ~144s left
+1650/2418 prompts (1650 new) 300s elapsed, ~140s left
+1675/2418 prompts (1675 new) 305s elapsed, ~135s left
+1700/2418 prompts (1700 new) 309s elapsed, ~130s left
+1725/2418 prompts (1725 new) 313s elapsed, ~126s left
+1750/2418 prompts (1750 new) 319s elapsed, ~122s left
+1775/2418 prompts (1775 new) 324s elapsed, ~117s left
+1800/2418 prompts (1800 new) 328s elapsed, ~112s left
+1825/2418 prompts (1825 new) 332s elapsed, ~108s left
+1850/2418 prompts (1850 new) 336s elapsed, ~103s left
+1875/2418 prompts (1875 new) 340s elapsed, ~99s left
+1900/2418 prompts (1900 new) 344s elapsed, ~94s left
+1925/2418 prompts (1925 new) 348s elapsed, ~89s left
+1950/2418 prompts (1950 new) 352s elapsed, ~84s left
+1975/2418 prompts (1975 new) 357s elapsed, ~80s left
+2000/2418 prompts (2000 new) 361s elapsed, ~75s left
+2025/2418 prompts (2025 new) 364s elapsed, ~71s left
+2050/2418 prompts (2050 new) 369s elapsed, ~66s left
+2075/2418 prompts (2075 new) 373s elapsed, ~62s left
+2100/2418 prompts (2100 new) 377s elapsed, ~57s left
+2125/2418 prompts (2125 new) 381s elapsed, ~53s left
+2150/2418 prompts (2150 new) 388s elapsed, ~48s left
+2175/2418 prompts (2175 new) 393s elapsed, ~44s left
+2200/2418 prompts (2200 new) 397s elapsed, ~39s left
+2225/2418 prompts (2225 new) 402s elapsed, ~35s left
+2250/2418 prompts (2250 new) 406s elapsed, ~30s left
+2275/2418 prompts (2275 new) 410s elapsed, ~26s left
+2300/2418 prompts (2300 new) 414s elapsed, ~21s left
+2325/2418 prompts (2325 new) 420s elapsed, ~17s left
+2350/2418 prompts (2350 new) 424s elapsed, ~12s left
+2375/2418 prompts (2375 new) 427s elapsed, ~8s left
+2400/2418 prompts (2400 new) 430s elapsed, ~3s left
+2418/2418 prompts (2418 new) 434s elapsed, ~0s left
+exact match 2126/2418 (0.8792); stops {'stop': 2412, 'length': 6}; complete: True
+vs reference greedy: identical text 1929/2418, identical label 2126/2418; reference correct 2418
+Fetching 9 files:   0%|          | 0/9 [00:00<?, ?it/s]Fetching 9 files: 100%|██████████| 9/9 [00:00<00:00, 270.28it/s]
+Loading weights:   0%|          | 0/236 [00:00<?, ?it/s]Loading weights: 100%|██████████| 236/236 [00:00<00:00, 3882.52it/s]
+[transformers] [1mMinistral3ForCausalLM LOAD REPORT[0m from: /workspace/hf/hub/models--mistralai--Ministral-3-3B-Instruct-2512-BF16/snapshots/b6d637bef2393152b3da2b2fde72eecdee30557e
+Key                                                                    | Status     |  | 
+-----------------------------------------------------------------------+------------+--+-
+multi_modal_projector.linear_1.weight                                  | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.down_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.gate_proj.weight | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention_norm.weight         | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.q_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.o_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.feed_forward.up_proj.weight   | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.k_proj.weight       | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.ffn_norm.weight               | UNEXPECTED |  | 
+vision_tower.transformer.layers.{0...23}.attention.v_proj.weight       | UNEXPECTED |  | 
+multi_modal_projector.norm.weight                                      | UNEXPECTED |  | 
+multi_modal_projector.patch_merger.merging_layer.weight                | UNEXPECTED |  | 
+multi_modal_projector.linear_2.weight                                  | UNEXPECTED |  | 
+vision_tower.patch_conv.weight                                         | UNEXPECTED |  | 
+vision_tower.ln_pre.weight                                             | UNEXPECTED |  | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+1331 test pairs from 212 questions -> 1251 contexts -> /workspace/Mistral_Study/Runs/lens_rise/test
+100/1251 contexts, 14s
+200/1251 contexts, 27s
+300/1251 contexts, 40s
+400/1251 contexts, 53s
+500/1251 contexts, 67s
+600/1251 contexts, 80s
+700/1251 contexts, 93s
+800/1251 contexts, 107s
+900/1251 contexts, 120s
+1000/1251 contexts, 133s
+1100/1251 contexts, 146s
+1200/1251 contexts, 160s
+1251/1251 contexts, 166s
+reproduced 1331/1331 pairs (212 questions); peak 24->25 -> layer 24; literal check: 24->25 -> layer 24
+  24->25: +0.956
+  23->24: +0.864
+  22->23: +0.315
+  21->22: +0.253
+  20->21: +0.186
+ALL DONE Fri Nov 13 11:25:19 UTC 2026

@@ -1,0 +1,20 @@
+{
+ "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+ "revision": "b6d637bef2393152b3da2b2fde72eecdee30557e",
+ "device": "NVIDIA RTX 4000 Ada Generation",
+ "n_pairs": 10,
+ "n_reproduced": 10,
+ "n_questions_reproduced": 2,
+ "dropped": [],
+ "checks": "no-op exact, endpoint exact, cache unchanged: passed for every reproduced pair",
+ "raw_hit_rate_nonterminal_layers": {
+  "repair": 0.116,
+  "reverse": 0.052,
+  "noop_wrong": 1.0,
+  "noop_correct": 1.0,
+  "unrelated_wrong": 0.0,
+  "unrelated_correct": 0.048
+ },
+ "mean_seconds_per_pair": 5.892295059468597,
+ "note": "Question-balanced hit rates and adjacent jumps: patch_analysis.py."
+}
