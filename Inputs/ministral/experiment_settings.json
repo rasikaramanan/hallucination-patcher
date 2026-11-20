@@ -1,0 +1,77 @@
+{
+ "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+ "model_revision": "b6d637bef2393152b3da2b2fde72eecdee30557e",
+ "backend": "cuda",
+ "packages": {
+  "torch": "2.14.1",
+  "transformers": "5.20.0",
+  "huggingface-hub": "2.2.0"
+ },
+ "dtype": "bfloat16",
+ "probability_dtype": "float32",
+ "system_prompt": "Answer the trivia question with only the short answer. Do not explain.",
+ "system_prompt_placement": "system message -> [SYSTEM_PROMPT]...[/SYSTEM_PROMPT]",
+ "tokenizer": "AutoTokenizer(fix_mistral_regex=True); matches mistral-common tekken.json on all 12,000 prompts",
+ "loading": "Ministral3ForCausalLM, text decoder only (language_model.* keys remapped; vision tower not loaded)",
+ "temperature": 0,
+ "generation_seed": 42,
+ "max_new_tokens": 48,
+ "max_prompt_tokens": 1024,
+ "batch_size": 1,
+ "eos_token_ids": [
+  2
+ ],
+ "execution": "eager attention; prefill prompt[:-1] then cached single-token steps; native BF16 greedy log-softmax; BF16 projection and float32 probability readout",
+ "num_hidden_layers": 26,
+ "hidden_size": 3072,
+ "layer_types": [
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention",
+  "full_attention"
+ ],
+ "model_label": "Ministral 3 3B Instruct 2512 (BF16)",
+ "hardware": {
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "architecture": "x86_64",
+  "device": "NVIDIA RTX 4000 Ada Generation",
+  "cuda_runtime": "13.0",
+  "compute_capability": [
+   8,
+   9
+  ]
+ },
+ "chat_template_sha256": "0701cfbdc2b7d44fdbad104dff604faee4b0543e8247624568777fe465746f9b",
+ "n_prompts": 12000,
+ "n_questions": 2000,
+ "layers": 26,
+ "pair_selection_seed": 42,
+ "bootstrap": {
+  "seed": 42,
+  "draws": 2000,
+  "unit": "question group"
+ },
+ "greedy_run_manifest_sha256": "a0de9c5a3afc143af7ba70955241139776fea5eea9500624ef64869e63120c3d"
+}

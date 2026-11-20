@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "study": "LIMA-trained Gemma-to-Ministral alignment; TriviaQA first-token repair by Mode A replacement",
+  "direction": "gemma_to_ministral",
+  "models": {
+    "gemma": {
+      "model_id": "google/gemma-3-1b-it",
+      "revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+      "layers": 26,
+      "hidden_size": 1152,
+      "chat_template_sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4",
+      "tokenizer_kwargs": {},
+      "stop_ids": [
+        1,
+        106
+      ]
+    },
+    "ministral": {
+      "model_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "revision": "b6d637bef2393152b3da2b2fde72eecdee30557e",
+      "layers": 26,
+      "hidden_size": 3072,
+      "chat_template_sha256": "0701cfbdc2b7d44fdbad104dff604faee4b0543e8247624568777fe465746f9b",
+      "tokenizer_kwargs": {
+        "fix_mistral_regex": true
+      },
+      "stop_ids": [
+        2
+      ]
+    }
+  },
+  "device": "NVIDIA RTX 4000 Ada Generation",
+  "execution": {
+    "seed": 42,
+    "dtype": "bfloat16",
+    "attention": "eager",
+    "use_kernels": false,
+    "tf32": false,
+    "deterministic_cuda": true,
+    "system_prompt": "Answer the trivia question with only the short answer. Do not explain.",
+    "batch_size_generation_and_collection": 1,
+    "prompt_caps": {
+      "triviaqa": 1024,
+      "lima": 2048
+    },
+    "truncate": false,
+    "greedy_rule": "argmax(logits - native_BF16_logsumexp(logits)); first index on ties",
+    "max_new_tokens_greedy": 48
+  },
+  "lima": {
+    "repository": "GAIR/lima",
+    "revision": "68958e98267f5fb4a52a03ebcdae4ae59213fa7c",
+    "prompt": "conversations[0], unchanged; model-specific chat template with existing system instruction",
+    "split": "Random(42).shuffle(range(1030)); first 103 validation; remainder training; official test held out",
+    "exclude": {
+      "train:547": "Duplicate of test:83; retain test record, no reshuffle or backfill"
+    },
+    "counts": {
+      "train": 926,
+      "validation": 103,
+      "test": 300
+    },
+    "use_responses_or_correctness_labels_for_map_training": false,
+    "triviaqa_used_for_map_fit_normalization_or_hyperparameter_selection": false
+  },
+  "selection": {
+    "unit": "One same-prompt item per question_id/variant_id; no multiplication by correct wordings",
+    "group_rules": {
+      "A1": "Exclude quality_flags.source_issues",
+      "A2": "Exclude sfq_13685 (scoring-sensitive Boyle question)",
+      "A3": "Exclude all 120 team_review_exclusions question groups"
+    },
+    "response_rules": {
+      "B1": "Exclude answers reaching 48 tokens, including stop at token 48",
+      "B2": "Exclude empty after frozen normalization",
+      "B3": "Exclude line break in stripped text or more than eight whitespace-separated words"
+    },
+    "pair_rules": {
+      "C1": "Exclude wrong text containing an accepted answer form",
+      "C2": "Exclude either normalized answer containing the other as a whole-word sequence",
+      "C3": "Require distinct, non-stop correct and wrong first tokens in Ministral vocabulary"
+    },
+    "base": "Gemma correct and Ministral wrong on the identical prompt; both pass B; apply A and C1/C2 to the answer-text contrast",
+    "primary": "An eligible Ministral-correct other wording exists; its first generated token is c; wrong prompt's first generated token is w; C1/C2 also hold for this Ministral pair",
+    "correct_wording_tiebreak": "First eligible wording in original, lexical, syntactic, formal, conversational, reordered order",
+    "secondary": "Optional exploratory set: no own-correct wording requirement; c is first token of unstripped Gemma answer text encoded with Ministral tokenizer, add_special_tokens=False; same C3 rule",
+    "secondary_is_independent_validation_set": false,
+    "gemma_wrong": "First eligible same-question Gemma-wrong wording in fixed style order, passing B and C1/C2 against Gemma-correct text; otherwise seeded selection from A/B-eligible other-question both-wrong prompts without alias containment in either model",
+    "shuffled": "Seeded selection of another evaluation question's eligible Gemma-right prompt, from union of primary and secondary items",
+    "control_rng": "Separate random.Random(42) streams for fallback wrong donors, shuffled donors, and no-op sampling; sorted item IDs and sorted candidate keys",
+    "map_noop": "Seeded sample of 500 A/B-eligible both-right prompts with non-stop first tokens; c is Ministral's own correct first token; distinct from repair-rate denominators",
+    "selection_uses_intervention_results": false
+  },
+  "collection": {
+    "position": "Last token of each chat-templated prompt, before any answer is generated",
+    "path": "prefill(prompt[:-1]); captured single cached step(prompt[-1])",
+    "layers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "layer_meaning": "Output of decoder block L before final norm",
+    "storage_dtype": "float16",
+    "require_finite_states": true,
+    "capture_generated_token_positions": false,
+    "triviaqa_keys": "Union of evaluation targets, assigned Gemma donors, and no-op prompts; full 12000-state collection unnecessary",
+    "checks": [
+      "self_check exact readout identity for each model",
+      "saved prompt token IDs equal greedy prompt IDs",
+      "captured-step raw-logit argmax equals saved greedy first token on every required TriviaQA prompt",
+      "no selection changes after collection; stop and investigate failed checks"
+    ]
+  },
+  "normalization": {
+    "fit_split": "LIMA train only",
+    "method": "One scalar population mean and standard deviation per model per layer, pooled over training prompts and hidden coordinates",
+    "std_floor": 1e-06,
+    "statistics_accumulation_dtype": "float64",
+    "training_dtype": "float32",
+    "inverse": "predicted_normalized_target * target_std + target_mean"
+  },
+  "maps": {
+    "matcha": {
+      "query_shape": [
+        26,
+        1152
+      ],
+      "key_projection": [
+        1152,
+        1152
+      ],
+      "key_projection_bias": false,
+      "alpha": "softmax(Q @ K.transpose(-1,-2) / (sqrt(1152) * temperature), over 26 source layers)",
+      "layer_mix": "alpha @ normalized_gemma_states",
+      "shared_projection": [
+        1152,
+        3072
+      ],
+      "shared_projection_bias": true,
+      "ff": "z + Linear(512,3072)(GELU(Linear(3072,512)(z)))",
+      "ff_bias": true,
+      "ff_gelu": "exact",
+      "dropout": 0.0,
+      "temperature_grid": [
+        1,
+        4
+      ],
+      "learning_rate_grid": [
+        0.001,
+        0.0003
+      ]
+    },
+    "same_layer": {
+      "architecture": "Same projection and residual FF as MATCHA; alpha fixed to 26x26 identity; no query/key parameters",
+      "learning_rate_grid": [
+        0.001,
+        0.0003
+      ]
+    },
+    "learned_map_training": {
+      "loss": "Mean squared error averaged over prompts, all 26 target layers, and hidden coordinates",
+      "optimizer": "AdamW",
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "batch_size": 32,
+      "max_epochs": 60,
+      "schedule": "10% linear warmup then cosine to zero over planned optimizer steps",
+      "early_stopping_patience_epochs": 5,
+      "min_delta": 0.0,
+      "seed": 42,
+      "selection": "Lowest LIMA validation MSE across epochs and configurations; tie keeps first encountered config/epoch; numeric grids in listed order",
+      "refit_on_train_plus_validation": false,
+      "test_used_for_selection": false
+    },
+    "ridge": {
+      "source_layers_fit": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "target_layers_fit": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26
+      ],
+      "objective": "min_W,b ||XW+b-Y||_F^2 + lambda*||W||_F^2; unpenalized intercept; normalized data",
+      "lambda_grid": [
+        0.001,
+        0.01,
+        0.1,
+        1.0,
+        10.0,
+        100.0,
+        1000.0
+      ],
+      "solver": "Float64 closed form (dual solve permitted); no explicit inverse; training-only centering",
+      "selection": "Per source-target cell, lowest LIMA validation MSE; exact tie uses first lambda in listed order"
+    },
+    "evaluation": {
+      "split": "Official LIMA test (300), after checkpoint selection",
+      "metrics": [
+        "R2 per target layer: 1-SSE/SST, SST centered per hidden feature across test prompts",
+        "Mean per-prompt cosine similarity per layer",
+        "Cosine nearest-neighbor retrieval R@1 per layer among all 300 true target test states, first test ID on ties"
+      ],
+      "undefined_metrics": "Record null and a reason for zero SST or zero norms; never silently drop prompts",
+      "figures": [
+        "MATCHA alpha averaged over LIMA validation prompts",
+        "Ridge test R2 grid (lambda selected on validation)"
+      ]
+    }
+  },
+  "intervention": {
+    "mode": "A",
+    "operation": "Replace only the final prompt token's selected block output with the denormalized mapped Gemma vector; cast to target residual dtype",
+    "strength": 1.0,
+    "target_layers_matcha_and_same_layer": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25
+    ],
+    "ridge_source_layers": [
+      8,
+      12,
+      15,
+      16,
+      18,
+      22
+    ],
+    "ridge_target_layers": [
+      12,
+      16,
+      18,
+      20,
+      23,
+      24
+    ],
+    "repair_conditions": [
+      "gemma_right",
+      "gemma_wrong",
+      "shuffled",
+      "random",
+      "self"
+    ],
+    "separate_noop_condition": "map_noop",
+    "random": {
+      "distribution": "Isotropic standard normal direction, normalized in float32",
+      "norm": "L2 norm of mapped Gemma-correct vector for the same item/map/target layer, before target-dtype cast",
+      "seed": "First 8 bytes of SHA256(UTF8('42|random|'+item_id+'|'+str(target_layer))) as little-endian integer; CPU torch.Generator; same direction across maps"
+    },
+    "self": "Native target state replacement; logits exactly equal untouched baseline",
+    "checks": [
+      "baseline raw-logit argmax equals w",
+      "self logits exactly unchanged",
+      "prefill cache exactly unchanged"
+    ],
+    "records": [
+      "float32 logit(c)-logit(w)",
+      "raw-logit top token",
+      "hit: top==c",
+      "winner: c/w/other"
+    ],
+    "mode_B": "Deferred; not in current trial matrix"
+  },
+  "analysis": {
+    "primary_population": "Primary items only",
+    "confirmatory_map": "MATCHA",
+    "contrasts": [
+      "gemma_right - gemma_wrong",
+      "gemma_right - shuffled"
+    ],
+    "confirmatory_statistic": "Within each question average paired hit differences over its items and layers 1..25; then equally average questions",
+    "per_layer": "Average items within question first, then equally average questions",
+    "bootstrap": {
+      "unit": "question",
+      "draws": 2000,
+      "seed": 42,
+      "method": "Sample Q sorted question IDs with replacement per draw; same sampled IDs for all conditions/maps/layers in that population",
+      "interval": "95% percentile; endpoints by linear interpolation; report each interval as nominal, no familywise significance claim"
+    },
+    "secondary_and_baselines": "Exploratory/diagnostic; report separately from confirmatory MATCHA primary contrasts",
+    "best_layer": "Descriptive only; do not select a layer for confirmatory inference using overlapping primary/secondary items",
+    "additional": [
+      "c/w/other shares",
+      "map-noop correct-first-token survival",
+      "norm diagnostics",
+      "Overlay frozen within-Ministral repair curve as contextual reference, not a mathematical upper bound",
+      "Descriptive ridge comparison of Gemma {15,16} to Ministral {23,24} against other predeclared cells"
+    ],
+    "claim_limit": "First-token repair is not full generated-answer correctness; good reconstruction alone is not successful transfer"
+  },
+  "run_policy": {
+    "atomic_per_item_records": true,
+    "resume_requires_identical_manifest": true,
+    "bind": [
+      "model/revision",
+      "device",
+      "versions",
+      "input hashes",
+      "code hashes",
+      "design/eval item hashes"
+    ],
+    "pilots": "Separate --out; never run a finished full run with --limit",
+    "before_collection": "Commit design, evaluation items, and LIMA split IDs/provenance; no activation dataset before that commit",
+    "amendments": "Commit and explain any protocol change before affected results; never silently overwrite registered files"
+  },
+  "evaluation_items_sha256": "9e8497a78ccc7949f9fe5d08d8e2db152674f56422a81bface20073ed169fd6c",
+  "counts": {
+    "primary_prompts": 133,
+    "primary_questions": 77,
+    "secondary_prompts": 234,
+    "secondary_questions": 115,
+    "map_noop_prompts": 500,
+    "map_noop_questions": 275,
+    "gemma_wrong_same_question": 156,
+    "gemma_wrong_fallback": 80,
+    "required_gemma_states": 902,
+    "required_ministral_states": 736,
+    "exclusion_reasons": {
+      "base: A1 source issue": 54,
+      "base: A2 scoring-sensitive Boyle question": 4,
+      "base: A3 team review exclusion": 110,
+      "base: B3 line break or more than 8 words": 10,
+      "base: C1 wrong answer contains accepted answer form": 45,
+      "base: C2 one normalized answer contains the other": 24,
+      "primary: No eligible own-correct wording with distinct non-stop first token": 113,
+      "secondary: Correct/wrong first tokens equal or stop": 12
+    }
+  },
+  "source_sha256": {
+    "data/questions_2000.jsonl": "30ddab5f19d4cc7dc719efbc82dc7ee480c4c7821f31459bfae262fa65428d15",
+    "data/paraphrases_10000.jsonl": "5bde210a307d1352b0c0512a67d0c54d0c8b7073efac284cf075852e7b1ee72b",
+    "data/quality_flags.json": "d63b9bae3d1f47dad8ba295a1c1e687a42158693b8162b97890e84c37bbffee5",
+    "data/team_review_exclusions.json": "b5b3ff21275b7292228460cdb728bf10e205e17b732c203c5fe67ed6b47c78e4",
+    "Inputs/SOURCES.sha256": "ef92aceb8497c217e7e901e8e9dd19bb28cf17335f5d0a1560064fa4457d6b40",
+    "Inputs/ministral/greedy_responses.jsonl": "6f52a37e1846edee7d9750d7213cf2833b927ed6e78fd0f038c73f212b4fec82",
+    "Inputs/ministral/experiment_settings.json": "3ac9c92927f1128c2d99fc4df0ab87e8def0c1afcd69ad6f3bdebe1cc0459fdd",
+    "Inputs/ministral/mechanistic_adjacent_question_means.csv": "00841692e0657dccc7f80352d1de655ea20bb3709e8b0f321bb8f40343f69d57",
+    "Runs/gemma_greedy/all/run_manifest.json": "fd3d9f65a3f90fd4169800e3910a03c23a4fdfc77ad1238030e53a9226f51044",
+    "Runs/gemma_greedy/all/responses.jsonl": "04e5fe077cc8ac1da5ecc92f67c33d631355204d296dbbb1eb7f3dc27fa9d962",
+    "Runs/gemma_greedy/all/summary.json": "c4cc699c9ce7ab2c436bd1e6043f7e7cde6022eefd01486d717df51d7f9b995b",
+    "Numerical/ministral_answer_tokens.json": "548612ba834386848e733efbf7e2ea44b2ba6ececc4bb115e90b76037f641db5",
+    "Numerical/lima_prepared_v2/manifest.json": "b5e14a7e225f31e78f71666fd62d5b80925c8e4d68ae4386ba288af95d4fd38f",
+    "Numerical/lima_prepared_v2/prompts.jsonl": "536e9096b152115a1967845f78e882eea0bdf7f62ce7dbb99f6cdc8004acb10c",
+    "Numerical/lima_length_audit/audit.json": "3af1aa9249ea39a9972bdf9fcf67b333d879f50e155670aec76fd31308500e0f",
+    "Datasets/lima/REVISION.txt": "26896b1061d606aab8acd01e42e29969bc973ad5000395182bf626b57f598c0b",
+    "Datasets/lima/SOURCES.sha256": "2db195540adf95015a8ede3859f8c6f57d3f0183c0a12e26671e570adc4fba3f",
+    "Scripts/build_eval_set.py": "c89f0c19906d4446de8539184793c5b7c7e004eb5cc23abd6a7ca8e14572c961",
+    "Scripts/check_preregistration.py": "d8c187d4a5ebd0680e67e662900209075bdfde9c592e48f2eda2a6b1db25e38c",
+    "Scripts/study_design.py": "a84f6d761017fdb5e4951089b134adf4768a6e72231fb681f09c63a19fa02880",
+    "Scripts/load_models.py": "c2d17a94b6f934b62415cd1515b043a659c3d6817d4384109e75eaa2ba90dd40",
+    "Scripts/scoring.py": "51911bc69939988e4522b2ebc327d360f18295c9c87016cd6391e869f6b7b1d6",
+    "Scripts/gemma_greedy.py": "214fb3f70c4cb7dcb1a97333fbbf6c5943bf48da45055c5a4ba5498073f46e30",
+    "Scripts/prepare_lima.py": "cd8429c4d0f15c13adc9127b49633097a1d49b219f3e7220a263ba5ea8fd21e8",
+    "Scripts/prepare_eval_tokens.py": "778616e42293933bf9246e3cd9862d9f45cd1524838366995354caedb51381a6",
+    "requirements.txt": "94f784e3302e35f249a669ff7c5d3b65a5eeca5eb6b61989c4877deb724c0651"
+  },
+  "documented_source_snapshot_changes": [
+    {
+      "path": "requirements.txt",
+      "original_sha256": "38574efc0712180f61fb7ef6a0b899833a556f0c4d98a1a7a7a763b84e87c4cb",
+      "current_sha256": "94f784e3302e35f249a669ff7c5d3b65a5eeca5eb6b61989c4877deb724c0651",
+      "reason": "Remove unused conflicting mistral-common; correct loader command comment"
+    }
+  ],
+  "freeze_status": "Pre-collection protocol; effective only when this design and bound eval/LIMA files are committed",
+  "activation_data_collected_at_registration": false
+}

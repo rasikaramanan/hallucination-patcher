@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "model_id": "google/gemma-3-1b-it",
+  "revision": "dcc83ea841ab6100d6b47a070329e1ba4cf78752",
+  "arm": {
+    "arm": "greedy",
+    "rule": "argmax of native-BF16 log-softmax of final logits"
+  },
+  "set": "all",
+  "pilot": false,
+  "limit": null,
+  "n_prompts": 12000,
+  "n_selected": 12000,
+  "prompt_keys_sha256": "b48266062a4e25f74a18bf1113bf9d73a8805f75d3043e212da279f5047a53b4",
+  "seed": 42,
+  "system_prompt": "Answer the trivia question with only the short answer. Do not explain.",
+  "max_prompt_tokens": 1024,
+  "max_new_tokens": 48,
+  "stop_ids": [
+    1,
+    106
+  ],
+  "chat_template_sha256": "7de1c58e208eda46e9c7f86397df37ec49883aeece39fb961e0a6b24088dd3c4",
+  "dtype": "bfloat16",
+  "attention": "eager",
+  "use_kernels": false,
+  "tf32": false,
+  "deterministic_algorithms": true,
+  "cublas_workspace_config": ":4096:8",
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.20.0",
+    "huggingface-hub": "2.2.0",
+    "tokenizers": "0.23.3",
+    "safetensors": "0.8.0",
+    "numpy": "2.5.4",
+    "jinja2": "3.1.6",
+    "regex": "2026.9.29"
+  },
+  "python": "3.12.3",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39",
+  "device": "NVIDIA RTX 4000 Ada Generation",
+  "compute_capability": [
+    8,
+    9
+  ],
+  "cuda_runtime": "13.0",
+  "cudnn": 92400,
+  "inputs_sha256": {
+    "questions_2000.jsonl": "30ddab5f19d4cc7dc719efbc82dc7ee480c4c7821f31459bfae262fa65428d15",
+    "paraphrases_10000.jsonl": "5bde210a307d1352b0c0512a67d0c54d0c8b7073efac284cf075852e7b1ee72b"
+  },
+  "code_sha256": {
+    "gemma_greedy.py": "214fb3f70c4cb7dcb1a97333fbbf6c5943bf48da45055c5a4ba5498073f46e30",
+    "load_models.py": "c2d17a94b6f934b62415cd1515b043a659c3d6817d4384109e75eaa2ba90dd40",
+    "scoring.py": "51911bc69939988e4522b2ebc327d360f18295c9c87016cd6391e869f6b7b1d6"
+  }
+}
