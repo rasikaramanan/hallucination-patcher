@@ -112,6 +112,14 @@ which Ministral layers, and does the best stitching depth line up with the two m
   No-op first-token survival averages 83.40%. See ANALYSIS.md and the generated report.
   Analysis code was implemented after collection, following the frozen statistical plan;
   no maps, populations, targets, intervention conditions or layer choices were changed.
+- Scripts/plots.py creates the user-requested exploratory top-10 prompt plots from the
+  completed run. User chose successful correct-token flips as the ranking criterion:
+  number of successful MATCHA target layers, descending; ties use maximum margin gain
+  among successful layers, then item ID. Six tests pass. Outputs and all selected trials
+  are under Numerical/top10_prompt_flips/. 71/133 primary prompts have at least one
+  MATCHA flip; the top example flips at 20/25 layers. MATCHA plots never attribute a
+  mixture to a single Gemma layer; separate ridge panels show explicit source-target
+  cells for the same selected prompts. See PLOTS.md. This does not change registration.
 
 ## 3. Models (both verified in the earlier studies)
 
