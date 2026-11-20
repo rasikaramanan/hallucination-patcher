@@ -92,8 +92,26 @@ which Ministral layers, and does the best stitching depth line up with the two m
   exact native self and cache/fresh-baseline checks, fixed norm-matched random directions,
   mapped-vector caching, checksummed atomic records, and manifest-bound resume. Nine synthetic
   CPU tests pass. Default is primary plus no-op targets; secondary requires an explicit
-  separate output. See STITCHING.md. The actual-model pilot/full stitching and final
-  question-balanced repair analysis have not run; the analysis script still needs writing.
+  separate output. See STITCHING.md. The full Mode A run completed on the RTX 4000 Ada;
+  all 633 targets / 5,064 records / 100,190 trials were backed up locally and passed the
+  frozen CPU verifier. Run manifest SHA256:
+  e5b1422713a9528a058c4767270b6d6a22f1e46ec4f5d7cbea498347934039f9.
+- Scripts/backup_mode_a_when_done.py waits from the laptop, verifies and downloads the
+  completed main run with licenses, validates the local archive, then requests pod stop.
+  It recovers missing noninteractive-SSH pod variables without printing credentials.
+  Ten local tests pass; the local receipt confirms backup, not the console's stop state.
+  See AUTO_BACKUP.md. The verified archive is under Backups/mode_a_e5b1422713a9/.
+- Scripts/analyze_stitching.py implements the registered equal-question statistics and
+  common question-bootstrap resamples (2,000 draws, seed 42); five statistical tests pass.
+  Main analysis completed under Numerical/mode_a_analysis/, including all controls,
+  no-op survival, margins, winner shares, norm diagnostics and six PNG/SVG figures.
+  Both confirmatory contrasts were independently checked using NumPy. MATCHA correct
+  donor hit rate averaged across layers 1-25: 13.13%; correct-minus-wrong +0.71 percentage
+  points (nominal 95% CI -0.53 to 2.01), correct-minus-shuffled +0.92 (-0.93 to 2.94).
+  Neither interval excludes zero. Best MATCHA target layer 18 (28.35%) is descriptive.
+  No-op first-token survival averages 83.40%. See ANALYSIS.md and the generated report.
+  Analysis code was implemented after collection, following the frozen statistical plan;
+  no maps, populations, targets, intervention conditions or layer choices were changed.
 
 ## 3. Models (both verified in the earlier studies)
 

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "run_manifest_sha256": "e5b1422713a9528a058c4767270b6d6a22f1e46ec4f5d7cbea498347934039f9",
+  "policy": {
+    "primary_population": "Primary items only",
+    "confirmatory_map": "MATCHA",
+    "contrasts": [
+      "gemma_right - gemma_wrong",
+      "gemma_right - shuffled"
+    ],
+    "confirmatory_statistic": "Within each question average paired hit differences over its items and layers 1..25; then equally average questions",
+    "per_layer": "Average items within question first, then equally average questions",
+    "bootstrap": {
+      "unit": "question",
+      "draws": 2000,
+      "seed": 42,
+      "method": "Sample Q sorted question IDs with replacement per draw; same sampled IDs for all conditions/maps/layers in that population",
+      "interval": "95% percentile; endpoints by linear interpolation; report each interval as nominal, no familywise significance claim"
+    },
+    "secondary_and_baselines": "Exploratory/diagnostic; report separately from confirmatory MATCHA primary contrasts",
+    "best_layer": "Descriptive only; do not select a layer for confirmatory inference using overlapping primary/secondary items",
+    "additional": [
+      "c/w/other shares",
+      "map-noop correct-first-token survival",
+      "norm diagnostics",
+      "Overlay frozen within-Ministral repair curve as contextual reference, not a mathematical upper bound",
+      "Descriptive ridge comparison of Gemma {15,16} to Ministral {23,24} against other predeclared cells"
+    ],
+    "claim_limit": "First-token repair is not full generated-answer correctness; good reconstruction alone is not successful transfer"
+  },
+  "input_sha256": {
+    "Runs/stitching/mode_a/run_manifest.json": "e5b1422713a9528a058c4767270b6d6a22f1e46ec4f5d7cbea498347934039f9",
+    "Runs/stitching/mode_a/summary.json": "7d22324280fc21f688c7b20a35785c10f37bf8a3811610ed06d65834063547b7",
+    "Numerical/design.json": "636899c21b40f7c0362ef1175aa06f1fca62263b5166403bbf0d6f6f872edb93",
+    "Inputs/ministral/patching_analysis.json": "08162d644b71359f137deab4fdd71b5f04b3e4f3eff415cddc4fe9840a1de55c",
+    "Scripts/analyze_stitching.py": "19b16025861caa8804ea23cdd264d75ae75e8275b679281dd23f99552d2c5e0a"
+  },
+  "python": "3.13.5",
+  "matplotlib": "3.11.2",
+  "implementation_timing": "Analysis implemented after collection, following preregistered design",
+  "bootstrap_rng": "random.Random(42); Q calls to randrange(Q) per draw; sorted question IDs; separate stream per population"
+}
