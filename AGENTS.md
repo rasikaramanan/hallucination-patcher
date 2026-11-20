@@ -46,7 +46,7 @@ which Ministral layers, and does the best stitching depth line up with the two m
   no normalized exact-text overlaps with TriviaQA. User approved excluding only train:547,
   retaining test:83 and every other split assignment: 926 train / 103 validation / 300 test.
   Updated script writes Numerical/lima_prepared_v2; earlier output and raw data stay unchanged.
-  No activation collection or training yet.
+  Preparation completed before activation collection.
 - `Scripts/build_eval_set.py` and `Scripts/study_design.py`: deterministic stdlib-only item
   builder and explicit protocol. Numerical/eval_items.json contains 133 primary prompts / 77 q,
   234 optional secondary prompts / 115 q, and 500 no-op prompts / 275 q, with fixed donors,
@@ -58,14 +58,24 @@ which Ministral layers, and does the best stitching depth line up with the two m
   the documented optional-dependency removal and command-comment correction.
 - The pre-registration takes effect with the first commit containing the design/evaluation
   files and their bound sources. Run `python -I Scripts/check_preregistration.py` before
-  collection. No activation dataset, maps, or stitching results have been collected.
+  collection. No activation dataset, maps, or stitching results existed at registration.
 - Pre-registration committed as `ccdcd67d0f90b8b63a076ef9a23cfa6a9e45565d`; the committed
   verifier passes. Scripts/collect_states.py now implements LIMA collection for both models,
   using frozen loader functions, an explicit longest-prompt pilot, one model at a time,
   per-item exact-logit/readout checks, checksummed atomic records, shared key order, and
-  manifest-bound resume. Eight CPU integration tests pass; the actual-model GPU pilot and
-  full collection still need to run on the pod. See COLLECTION.md. Do not modify the frozen
+  manifest-bound resume. Eight CPU integration tests pass; the user completed full collection
+  on the pod, backed it up locally, and local `--verify-only` passed for all 1,329 records per
+  model and their aggregates. Split 926/103/300, all exact checks passed, zero raw/native
+  greedy mismatches. Maximum BF16-to-FP16 error: Gemma 0, Ministral 2.9802322387695312e-08.
+  Collection manifest SHA256: 9e4696b69b7f22ddfee9b8c3cea9c4b28b5a4503a861ae0cf2bf68ec8ea4e9e6.
+  See COLLECTION.md. Do not modify the frozen
   design or its bound source files to deploy the collector; use the committed snapshot.
+- Scripts/map_models.py and Scripts/train_maps.py implement the registered MATCHA/same-layer
+  sweep, train-only normalization, factorized closed-form ridge, validation-only selection,
+  held-out metrics and plots, manifest binding, and epoch/source-layer resume. Nine synthetic
+  CPU tests pass, including bitwise resume equivalence and agreement of ridge with a primal
+  solve. No production maps have been fitted yet; run the separate GPU pilot first. Default
+  full output Maps/lima/. See TRAINING.md for deployment, pilot, full run, and backup.
 
 ## 3. Models (both verified in the earlier studies)
 
