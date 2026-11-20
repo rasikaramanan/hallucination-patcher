@@ -1,0 +1,484 @@
+{
+  "manifest_sha256": "e5b1422713a9528a058c4767270b6d6a22f1e46ec4f5d7cbea498347934039f9",
+  "task": {
+    "task_id": "repair__qw_6702__lexical",
+    "kind": "repair",
+    "item_id": "qw_6702__lexical",
+    "question_id": "qw_6702",
+    "wrong_token_id": 1086,
+    "gemma_wrong_kind": "same_question",
+    "correct_tokens": {
+      "primary": 3635
+    },
+    "donors": {
+      "gemma_right": "qw_6702__lexical",
+      "gemma_wrong": "qw_6702__conversational",
+      "shuffled": "jp_2011__original"
+    }
+  },
+  "descriptor": {
+    "id": "ridge_s12",
+    "kind": "ridge",
+    "source_layer": 12,
+    "target_layers": [
+      12,
+      16,
+      18,
+      20,
+      23,
+      24
+    ]
+  },
+  "baseline": {
+    "top_token": 1086,
+    "targets": {
+      "primary": {
+        "correct_token_id": 3635,
+        "hit": false,
+        "margin": -0.5,
+        "winner": "w"
+      }
+    }
+  },
+  "baseline_logits_sha256": "5d244204e77b73fc47b89339dfc424c64de966c33a8ae23e4eef313f12ea44bf",
+  "stored_target_max_abs_diff": 0.0,
+  "seconds": 0.9072704200516455,
+  "conditions": {
+    "gemma_right": [
+      {
+        "layer": 12,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.6875,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 4.960880756378174,
+        "injected_norm": 4.959799289703369
+      },
+      {
+        "layer": 16,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5625,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 5.945819854736328,
+        "injected_norm": 5.947160243988037
+      },
+      {
+        "layer": 18,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 0.875,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 5.955856800079346,
+        "injected_norm": 5.954812526702881
+      },
+      {
+        "layer": 20,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 2.0,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 6.347944259643555,
+        "injected_norm": 6.3467183113098145
+      },
+      {
+        "layer": 23,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 1.6875,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 10.464410781860352,
+        "injected_norm": 10.465365409851074
+      },
+      {
+        "layer": 24,
+        "top_token": 1438,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 1.875,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 12.675333976745605,
+        "injected_norm": 12.679715156555176
+      }
+    ],
+    "gemma_wrong": [
+      {
+        "layer": 12,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.75,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 4.954055309295654,
+        "injected_norm": 4.9553022384643555
+      },
+      {
+        "layer": 16,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.625,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 5.913416385650635,
+        "injected_norm": 5.914677143096924
+      },
+      {
+        "layer": 18,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 0.8125,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 5.85712194442749,
+        "injected_norm": 5.8567280769348145
+      },
+      {
+        "layer": 20,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 2.1875,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 6.377372741699219,
+        "injected_norm": 6.377134799957275
+      },
+      {
+        "layer": 23,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 1.875,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 10.587135314941406,
+        "injected_norm": 10.59190559387207
+      },
+      {
+        "layer": 24,
+        "top_token": 1438,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 1.125,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 12.881925582885742,
+        "injected_norm": 12.87410831451416
+      }
+    ],
+    "shuffled": [
+      {
+        "layer": 12,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 5.088026523590088,
+        "injected_norm": 5.086923122406006
+      },
+      {
+        "layer": 16,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.3125,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 6.02539587020874,
+        "injected_norm": 6.0264081954956055
+      },
+      {
+        "layer": 18,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 0.8125,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 5.855842113494873,
+        "injected_norm": 5.857131004333496
+      },
+      {
+        "layer": 20,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 2.25,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 6.559911727905273,
+        "injected_norm": 6.561089038848877
+      },
+      {
+        "layer": 23,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 2.0,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 10.791182518005371,
+        "injected_norm": 10.797569274902344
+      },
+      {
+        "layer": 24,
+        "top_token": 3635,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": true,
+            "margin": 2.0,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 13.066121101379395,
+        "injected_norm": 13.066309928894043
+      }
+    ],
+    "random": [
+      {
+        "layer": 12,
+        "top_token": 2634,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 0.2265625,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 4.960881233215332,
+        "injected_norm": 4.9611968994140625
+      },
+      {
+        "layer": 16,
+        "top_token": 40116,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 5.4140625,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 5.945820331573486,
+        "injected_norm": 5.946146488189697
+      },
+      {
+        "layer": 18,
+        "top_token": 1278,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 1.76171875,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 5.955857276916504,
+        "injected_norm": 5.955263137817383
+      },
+      {
+        "layer": 20,
+        "top_token": 6325,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 2.205078125,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 6.347944259643555,
+        "injected_norm": 6.348214149475098
+      },
+      {
+        "layer": 23,
+        "top_token": 1742,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.2265625,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 10.464410781860352,
+        "injected_norm": 10.464709281921387
+      },
+      {
+        "layer": 24,
+        "top_token": 1032,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": 1.703125,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 12.675333976745605,
+        "injected_norm": 12.675214767456055
+      }
+    ],
+    "self": [
+      {
+        "layer": 12,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 5.30691385269165,
+        "injected_norm": 5.30691385269165
+      },
+      {
+        "layer": 16,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 5.888439655303955,
+        "injected_norm": 5.888439655303955
+      },
+      {
+        "layer": 18,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 6.856892108917236,
+        "injected_norm": 6.856892108917236
+      },
+      {
+        "layer": 20,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 8.536226272583008,
+        "injected_norm": 8.536226272583008
+      },
+      {
+        "layer": 23,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 14.656329154968262,
+        "injected_norm": 14.656329154968262
+      },
+      {
+        "layer": 24,
+        "top_token": 1086,
+        "targets": {
+          "primary": {
+            "correct_token_id": 3635,
+            "hit": false,
+            "margin": -0.5,
+            "winner": "w"
+          }
+        },
+        "replacement_norm": 18.548072814941406,
+        "injected_norm": 18.548072814941406
+      }
+    ]
+  },
+  "checks": {
+    "self_exact": true,
+    "cache_unchanged": true,
+    "fresh_baseline_exact": true
+  },
+  "record_sha256": "09b30dea67dc505c2565de1a2bb4fcfa46520236d20fd83de2b55a6e465d2011"
+}

@@ -124,6 +124,11 @@ which Ministral layers, and does the best stitching depth line up with the two m
   MATCHA-flipped prompts, with a full overview and eight paginated sets under
   Numerical/all_prompt_flips/. Open index.html to browse. Nine tests cover ranking,
   pagination and gallery generation; the original top-ten outputs stay unchanged.
+- GitHub publication preparation adds README.md, PUBLISHING.md and publication.gitignore.
+  The root .gitignore remains frozen; supplementary rules are applied through the local
+  .git/info/exclude. Full Mode A JSON trial records and small map metadata are included
+  in Git; large states, map/model weights, backup archives and runtime locks are excluded.
+  Preserve the scientific commit history when publishing to the requested MATCHA branch.
 
 ## 3. Models (both verified in the earlier studies)
 

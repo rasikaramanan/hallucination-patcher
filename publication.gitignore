@@ -1,0 +1,23 @@
+# Supplemental publication exclusions. The registered root .gitignore stays frozen.
+# Apply locally: Get-Content publication.gitignore | Add-Content .git/info/exclude
+/Backups/
+.*.lock
+*.tmp
+*.partial
+*.bundle
+*.tar
+*.tgz
+*.zip
+*.safetensors
+*.ckpt
+*.pth
+/models/
+/Models/
+/checkpoints/
+/Runs/stitching/pilot*/
+/.ssh/
+.env
+.env.*
+!.env.example
+*.pem
+*.key

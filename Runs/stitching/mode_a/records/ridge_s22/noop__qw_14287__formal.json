@@ -1,0 +1,137 @@
+{
+  "manifest_sha256": "e5b1422713a9528a058c4767270b6d6a22f1e46ec4f5d7cbea498347934039f9",
+  "task": {
+    "task_id": "noop__qw_14287__formal",
+    "kind": "noop",
+    "item_id": "qw_14287__formal",
+    "question_id": "qw_14287",
+    "wrong_token_id": null,
+    "correct_tokens": {
+      "map_noop": 116005
+    },
+    "donors": {
+      "gemma_right": "qw_14287__formal"
+    }
+  },
+  "descriptor": {
+    "id": "ridge_s22",
+    "kind": "ridge",
+    "source_layer": 22,
+    "target_layers": [
+      12,
+      16,
+      18,
+      20,
+      23,
+      24
+    ]
+  },
+  "baseline": {
+    "top_token": 116005,
+    "targets": {
+      "map_noop": {
+        "correct_token_id": 116005,
+        "hit": true,
+        "margin": null,
+        "winner": "c"
+      }
+    }
+  },
+  "baseline_logits_sha256": "df3906afab18ff628c9ad6cb270fdefc67320184326d6ed450be7c9edf761481",
+  "stored_target_max_abs_diff": 0.0,
+  "seconds": 0.2827618080191314,
+  "conditions": {
+    "map_noop": [
+      {
+        "layer": 12,
+        "top_token": 116005,
+        "targets": {
+          "map_noop": {
+            "correct_token_id": 116005,
+            "hit": true,
+            "margin": null,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 4.7374773025512695,
+        "injected_norm": 4.738001823425293
+      },
+      {
+        "layer": 16,
+        "top_token": 116005,
+        "targets": {
+          "map_noop": {
+            "correct_token_id": 116005,
+            "hit": true,
+            "margin": null,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 5.326406002044678,
+        "injected_norm": 5.3264617919921875
+      },
+      {
+        "layer": 18,
+        "top_token": 116005,
+        "targets": {
+          "map_noop": {
+            "correct_token_id": 116005,
+            "hit": true,
+            "margin": null,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 5.652868270874023,
+        "injected_norm": 5.652709484100342
+      },
+      {
+        "layer": 20,
+        "top_token": 116005,
+        "targets": {
+          "map_noop": {
+            "correct_token_id": 116005,
+            "hit": true,
+            "margin": null,
+            "winner": "c"
+          }
+        },
+        "replacement_norm": 6.698596477508545,
+        "injected_norm": 6.698351860046387
+      },
+      {
+        "layer": 23,
+        "top_token": 6208,
+        "targets": {
+          "map_noop": {
+            "correct_token_id": 116005,
+            "hit": false,
+            "margin": null,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 11.17932415008545,
+        "injected_norm": 11.172774314880371
+      },
+      {
+        "layer": 24,
+        "top_token": 1438,
+        "targets": {
+          "map_noop": {
+            "correct_token_id": 116005,
+            "hit": false,
+            "margin": null,
+            "winner": "other"
+          }
+        },
+        "replacement_norm": 14.257328033447266,
+        "injected_norm": 14.255011558532715
+      }
+    ]
+  },
+  "checks": {
+    "self_exact": true,
+    "cache_unchanged": true,
+    "fresh_baseline_exact": true
+  },
+  "record_sha256": "0e052ad21741b9952fa7a9ed19ec1ca85d9533cdfa67c1b55f914b750f0733e3"
+}
