@@ -59,6 +59,13 @@ which Ministral layers, and does the best stitching depth line up with the two m
 - The pre-registration takes effect with the first commit containing the design/evaluation
   files and their bound sources. Run `python -I Scripts/check_preregistration.py` before
   collection. No activation dataset, maps, or stitching results have been collected.
+- Pre-registration committed as `ccdcd67d0f90b8b63a076ef9a23cfa6a9e45565d`; the committed
+  verifier passes. Scripts/collect_states.py now implements LIMA collection for both models,
+  using frozen loader functions, an explicit longest-prompt pilot, one model at a time,
+  per-item exact-logit/readout checks, checksummed atomic records, shared key order, and
+  manifest-bound resume. Eight CPU integration tests pass; the actual-model GPU pilot and
+  full collection still need to run on the pod. See COLLECTION.md. Do not modify the frozen
+  design or its bound source files to deploy the collector; use the committed snapshot.
 
 ## 3. Models (both verified in the earlier studies)
 
