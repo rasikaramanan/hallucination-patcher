@@ -1,17 +1,34 @@
-# Top prompt patching plots
+# Prompt patching plots
 
 `Scripts/plots.py` uses the completed Mode A records and requires no GPU or new
 inference. The user chose successful correct-token flips as the ranking criterion.
 Prompts are sorted by the number of MATCHA target layers whose argmax becomes the
 frozen correct first token c, then by maximum c-minus-w margin gain among successful
 layers, then by item ID. All 133 primary prompts remain in the study; selecting
-ten examples for display does not change the registered analysis.
+examples for display does not change the registered analysis.
+
+## All prompts with a successful flip
+
+The user-requested extension includes every one of the 71 primary prompts with
+at least one successful MATCHA correct-token flip, in the same ranked order:
 
 ```powershell
-python -I "C:\Users\subhr\USC_MSCS\Homeworks\NLP\CrossModel_Study\Scripts\plots.py"
+python -I "C:\Users\subhr\USC_MSCS\Homeworks\NLP\CrossModel_Study\Scripts\plots.py" --all-improved
 ```
 
-The default output is `Numerical/top10_prompt_flips/`:
+The output is `Numerical/all_prompt_flips/`. Open `index.html` to browse eight
+pages: seven with ten prompts each and one with the final prompt. Each page has
+the MATCHA layer-success grid, margins/controls, and explicit ridge layer pairs,
+exported as PNG and SVG. All pages preserve the global prompt ranks and share
+one ridge color scale. `all_matcha_successful_layers.png` / `.svg` provides the
+complete 71-by-25 overview. `selected_prompts.csv` / `.json` and
+`selected_prompt_trials.csv` include every selected prompt and its saved trials.
+`--page-size` can reduce the page size to 1 through 10 prompts; changed options
+require a new `--out` folder when finished output already exists.
+
+## Existing top-ten output
+
+The original output remains unchanged under `Numerical/top10_prompt_flips/`:
 
 - `matcha_successful_layers.png` / `.svg`: ten prompts by 25 Ministral target layers.
   Green means a correct-token flip. A star means the correct donor flips while
@@ -38,6 +55,9 @@ wordings of the same question: the current top ten span eight questions.
 `--top 5` creates a separate default `Numerical/top5_prompt_flips/`. Use `--out` for
 an explicit new directory. Finished plots are verified instead of overwritten;
 changed source code or options require a new output folder. The first generation
-runs the existing full-run verifier before plotting. Six synthetic tests cover
+runs the existing full-run verifier before plotting. After a plotting code update,
+use a new explicit `--out` to regenerate the original top-ten selection; the old
+finished output retains its original code binding. Nine synthetic tests cover
 flip-based ranking, margin and ID tie breaks, non-winning positive margins,
-wording retention, control-exclusive flips and rejection of a correct baseline.
+wording retention, control-exclusive flips, rejection of a correct baseline,
+lossless pagination of all 71 examples, and escaped prompt text/last-page links.

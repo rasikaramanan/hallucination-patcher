@@ -2,10 +2,11 @@
 import copy
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'Scripts'))
-from plots import rank_prompts
+from plots import page_groups, rank_prompts, write_gallery
 
 
 def record(item, outcomes, baseline=-2, question='same_question'):
@@ -59,6 +60,32 @@ class RankingTests(unittest.TestCase):
         data['baseline']['targets']['primary']['hit']=True
         with self.assertRaises(RuntimeError):
             rank_prompts([data])
+
+    def test_pagination_keeps_every_prompt_and_global_order(self):
+        rows=[{'rank':i+1,'item_id':str(i)} for i in range(71)]
+        pages=page_groups(rows,10)
+        self.assertEqual([len(p) for p in pages],[10,10,10,10,10,10,10,1])
+        self.assertEqual([r for page in pages for r in page],rows)
+        self.assertEqual(pages[-1][0]['rank'],71)
+        self.assertEqual(len({r['item_id'] for page in pages for r in page}),71)
+
+    def test_invalid_page_sizes_rejected(self):
+        for size in (0,-1,11):
+            with self.assertRaises(RuntimeError):
+                page_groups([{'rank':1}],size)
+
+    def test_gallery_escapes_prompt_text_and_links_last_page(self):
+        rows=[dict(rank=i+1,item_id=f'item_{i}',question='<script>bad</script>',
+                   gemma_correct_answer='a & b',ministral_wrong_answer='wrong',flip_count=1) for i in range(71)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            write_gallery(out,rows,page_groups(rows,10))
+            document=(out/'index.html').read_text(encoding='utf-8')
+        self.assertIn('pages/page_08/matcha_successful_layers.png',document)
+        self.assertIn('71–71',document)
+        self.assertIn('&lt;script&gt;bad&lt;/script&gt;',document)
+        self.assertNotIn('<script>bad</script>',document)
+        self.assertIn('a &amp; b',document)
 
 
 if __name__=='__main__':

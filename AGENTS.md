@@ -120,6 +120,10 @@ which Ministral layers, and does the best stitching depth line up with the two m
   MATCHA flip; the top example flips at 20/25 layers. MATCHA plots never attribute a
   mixture to a single Gemma layer; separate ridge panels show explicit source-target
   cells for the same selected prompts. See PLOTS.md. This does not change registration.
+  User subsequently requested all improved prompts: --all-improved includes all 71
+  MATCHA-flipped prompts, with a full overview and eight paginated sets under
+  Numerical/all_prompt_flips/. Open index.html to browse. Nine tests cover ranking,
+  pagination and gallery generation; the original top-ten outputs stay unchanged.
 
 ## 3. Models (both verified in the earlier studies)
 

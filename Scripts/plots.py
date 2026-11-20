@@ -1,10 +1,11 @@
-"""Plot exploratory top-prompt first-token flips from the finished Mode A run.
+"""Plot exploratory top-prompt or all improved first-token flips from Mode A.
 
 Rank by number of successful MATCHA target layers, then largest margin gain
 among successful layers, then item ID. No reruns, map fitting or GPU required.
 """
 import argparse
 import csv
+import html
 import json
 import math
 from pathlib import Path
@@ -55,7 +56,12 @@ def write_csv(path, rows):
             writer.writerow({k:json.dumps(v,ensure_ascii=False) if isinstance(v,(list,dict)) else v for k,v in row.items()})
 
 
-def draw_figures(out, selected, records, design):
+def page_groups(selected, page_size):
+    require(1 <= page_size <= 10, 'Page size must be between 1 and 10')
+    return [selected[start:start+page_size] for start in range(0,len(selected),page_size)]
+
+
+def draw_figures(out, selected, records, design, total=None, ridge_limit=None):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -66,6 +72,8 @@ def draw_figures(out, selected, records, design):
     plt.rcParams.update({'font.size':10,'axes.spines.top':False,'axes.spines.right':False,
                          'savefig.bbox':'tight','svg.fonttype':'none'})
     n=len(selected)
+    heading=(f"Prompt ranks {selected[0]['rank']}–{selected[-1]['rank']} of {total}"
+             if total is not None else f'Top {n} prompts')
     def save(fig,name):
         fig.savefig(out/(name+'.png'),dpi=210)
         fig.savefig(out/(name+'.svg'))
@@ -81,7 +89,7 @@ def draw_figures(out, selected, records, design):
         for layer in item['control_exclusive_flip_layers']:
             ax.text(layer-1,i,'*',color='white',ha='center',va='center',fontsize=17,fontweight='bold')
     ax.set(xticks=range(25),xticklabels=range(1,26),
-           yticks=range(n),yticklabels=[f"{i+1}. {r['item_id']}  ({r['flip_count']}/25)" for i,r in enumerate(selected)],
+           yticks=range(n),yticklabels=[f"{r['rank']}. {r['item_id']}  ({r['flip_count']}/25)" for r in selected],
            xlabel='Ministral target layer; MATCHA mixes all 26 Gemma source layers')
     ax.set_xticks([i-.5 for i in range(26)],minor=True)
     ax.set_yticks([i-.5 for i in range(n+1)],minor=True)
@@ -89,7 +97,7 @@ def draw_figures(out, selected, records, design):
     ax.legend(handles=[Patch(facecolor='#22876f',label='Flipped to frozen correct token c'),
                        Patch(facecolor='#e9edf0',label='Did not flip to c')],
               loc='upper center',bbox_to_anchor=(.5,-.1),ncol=2,frameon=False)
-    fig.suptitle(f'Top {n} prompts by successful MATCHA patch layers',fontsize=17,y=1.02)
+    fig.suptitle(heading+' by successful MATCHA patch layers',fontsize=17,y=1.02)
     fig.text(.5,-.045,'* Correct donor flips; both wrong and shuffled donors fail at the same layer.\n'
              'Exploratory examples selected after results; first-token hits, not full-answer accuracy.',
              ha='center',fontsize=10)
@@ -110,7 +118,7 @@ def draw_figures(out, selected, records, design):
                            color=color,s=20,zorder=4,label='Correct-token flip')
         ax.axhline(item['baseline_margin'],ls='--',color='#555555',lw=1,label='Unpatched Ministral')
         ax.axhline(0,color='#aaaaaa',lw=.7)
-        title=f"{i+1}. {item['item_id']} — {item['flip_count']}/25 flips"
+        title=f"{item['rank']}. {item['item_id']} — {item['flip_count']}/25 flips"
         question=textwrap.fill(item['question'],width=84,max_lines=2,placeholder='…')
         ax.set(title=title+'\n'+question,xlabel='Ministral target layer',ylabel='logit(c) − logit(w)',xticks=[1,5,10,15,20,25])
         ax.title.set_fontsize(9); ax.grid(alpha=.15,axis='y')
@@ -118,7 +126,7 @@ def draw_figures(out, selected, records, design):
         ax.set_visible(False)
     handles,names=axes.flat[0].get_legend_handles_labels()
     fig.legend(handles,names,loc='upper center',ncol=5,bbox_to_anchor=(.5,.99),fontsize=9)
-    fig.suptitle('MATCHA patch outcomes and donor controls for the selected prompts',fontsize=16,y=1.012)
+    fig.suptitle('MATCHA patch outcomes and donor controls — '+heading.lower(),fontsize=16,y=1.012)
     fig.text(.5,-.005,'Dots mark argmax == c. Positive c−w margin alone may still lose to another token.\n'
              'Selected examples are descriptive; they do not replace the full-population analysis.',ha='center',fontsize=10)
     fig.tight_layout(rect=[0,.02,1,.97]); save(fig,'matcha_prompt_margin_curves')
@@ -132,7 +140,7 @@ def draw_figures(out, selected, records, design):
             data=record(f'ridge_s{source:02d}',item)
             b=data['baseline']['targets'][POPULATION]['margin']
             all_gains.extend(t['targets'][POPULATION]['margin']-b for t in data['conditions']['gemma_right'])
-    limit=max(abs(v) for v in all_gains) or 1
+    limit=ridge_limit if ridge_limit is not None else (max(abs(v) for v in all_gains) or 1)
     fig,axes=plt.subplots(rows,2,figsize=(13,rows*3.45+1),squeeze=False,layout='constrained')
     for i,(ax,item) in enumerate(zip(axes.flat,selected)):
         grid=[]; hit_cells=[]
@@ -148,23 +156,90 @@ def draw_figures(out, selected, records, design):
                     color='white' if abs(grid[a][b])>.55*limit else 'black',fontweight='bold')
         ax.set(xticks=range(len(targets)),xticklabels=targets,yticks=range(len(sources)),yticklabels=sources,
                xlabel='Ministral target layer',ylabel='Gemma source layer',
-               title=f"{i+1}. {item['item_id']} — {len(hit_cells)}/{len(sources)*len(targets)} ridge cells flip")
+               title=f"{item['rank']}. {item['item_id']} — {len(hit_cells)}/{len(sources)*len(targets)} ridge cells flip")
         ax.title.set_fontsize(10)
     for ax in list(axes.flat)[n:]:
         ax.set_visible(False)
     fig.colorbar(image,ax=list(axes.flat),shrink=.65,label='Increase in logit(c) − logit(w) over unpatched Ministral')
-    fig.suptitle('Explicit Gemma → Ministral layer pairs: ridge maps on the same selected prompts\n'
+    fig.suptitle('Explicit Gemma → Ministral ridge layer pairs — '+heading.lower()+'\n'
                  '* Successful correct-token flip; colors show margin gain. Only recorded grid cells are shown.',fontsize=13)
     save(fig,'ridge_source_target_flips')
 
 
+def draw_all_overview(out, selected, records):
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+    n=len(selected)
+    fig,ax=plt.subplots(figsize=(15,max(6,n*.29+2)))
+    grid=[[int(t['targets'][POPULATION]['hit']) for t in records[('matcha',item['item_id'])]['conditions']['gemma_right']]
+          for item in selected]
+    ax.imshow(grid,cmap=ListedColormap(['#e9edf0','#22876f']),vmin=0,vmax=1,aspect='auto',interpolation='none')
+    for i,item in enumerate(selected):
+        for layer in item['control_exclusive_flip_layers']:
+            ax.text(layer-1,i,'*',ha='center',va='center',color='white',fontsize=10,fontweight='bold')
+    ax.set(xticks=range(25),xticklabels=range(1,26),yticks=range(n),
+           yticklabels=[f"{r['rank']}. {r['item_id']} ({r['flip_count']}/25)" for r in selected],
+           xlabel='Ministral target layer; MATCHA mixes all 26 Gemma source layers')
+    ax.tick_params(axis='y',labelsize=8)
+    ax.set_xticks([i-.5 for i in range(26)],minor=True)
+    ax.set_yticks([i-.5 for i in range(n+1)],minor=True)
+    ax.grid(which='minor',color='white',lw=.7); ax.tick_params(which='minor',length=0)
+    ax.legend(handles=[Patch(facecolor='#22876f',label='Correct-token flip'),Patch(facecolor='#e9edf0',label='No correct-token flip')],
+              loc='lower center',bbox_to_anchor=(.5,1.005),ncol=2,frameon=False)
+    fig.suptitle(f'All {n} primary prompts with a successful MATCHA first-token flip',fontsize=15,y=1.005)
+    fig.text(.5,-.005,'* Correct donor flips while both wrong and shuffled donors fail at this layer.\n'
+             'Exploratory conditional view; first-token flips do not establish full-answer correctness.',ha='center',fontsize=9)
+    fig.tight_layout()
+    fig.savefig(out/'all_matcha_successful_layers.png',dpi=210)
+    fig.savefig(out/'all_matcha_successful_layers.svg')
+    plt.close(fig)
+
+
+def write_gallery(out, selected, pages):
+    rows=[]
+    for i,page in enumerate(pages,1):
+        prefix=f'pages/page_{i:02d}/'
+        links=' · '.join(f'<a href="{prefix}{name}.png">{label}</a>' for name,label in
+                         [('matcha_successful_layers','Successful layers'),('matcha_prompt_margin_curves','Margins and controls'),
+                          ('ridge_source_target_flips','Gemma → Ministral pairs')])
+        rows.append(f'<tr><td>{i}</td><td>{page[0]["rank"]}–{page[-1]["rank"]}</td><td>{links}</td></tr>')
+    details=[]
+    for item in selected:
+        details.append('<tr>'+''.join('<td>'+html.escape(str(value))+'</td>' for value in
+                       [item['rank'],item['item_id'],item['question'],item['gemma_correct_answer'],
+                        item['ministral_wrong_answer'],item['flip_count']])+'</tr>')
+    document='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All improved prompt patches</title><style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:1300px;margin:40px auto;padding:0 24px;color:#202830}
+a{color:#176ca4}h1{line-height:1.2}table{border-collapse:collapse;width:100%;margin:20px 0 36px}
+th,td{padding:10px 12px;border-bottom:1px solid #dce2e6;text-align:left;vertical-align:top}th{background:#f0f4f5}
+img{width:100%;height:auto}p{max-width:1000px}.note{color:#56616b}</style>
+<h1>All COUNT prompts with successful MATCHA first-token flips</h1>
+<p>Every primary prompt with at least one saved correct-token flip is included. Ranking follows successful target-layer count, then margin gain among successful layers. Multiple wordings of a question remain separate prompts.</p>
+<p class="note">These plots describe a selected outcome subset. They do not replace the registered full-population statistics. MATCHA mixes all Gemma layers; explicit source → target pairs below use ridge trials.</p>
+<h2>Plot pages</h2><table><tr><th>Page</th><th>Prompt ranks</th><th>Open plots</th></tr>PAGE_ROWS</table>
+<p><a href="selected_prompts.csv">Download prompt details</a> · <a href="selected_prompt_trials.csv">Download all trials for these prompts</a> · <a href="all_matcha_successful_layers.svg">Vector overview</a></p>
+<h2>Complete layer overview</h2><img src="all_matcha_successful_layers.png" alt="Correct-token flips for every selected prompt at Ministral layers 1 to 25">
+<h2>Prompt text and original answers</h2><table><tr><th>Rank</th><th>Prompt ID</th><th>Question</th><th>Gemma answer</th><th>Original Ministral answer</th><th>Successful layers / 25</th></tr>PROMPT_ROWS</table>
+</html>'''.replace('COUNT',str(len(selected))).replace('PAGE_ROWS',''.join(rows)).replace('PROMPT_ROWS',''.join(details))
+    (out/'index.html').write_text(document,encoding='utf-8')
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--top',type=int,default=10)
+    selection=parser.add_mutually_exclusive_group()
+    selection.add_argument('--top',type=int,help='Top N flipped prompts (default: 10)')
+    selection.add_argument('--all-improved',action='store_true',help='Include every prompt with a saved successful MATCHA layer')
+    parser.add_argument('--page-size',type=int,default=10,help='Prompts per page, 1..10 (default: 10)')
     parser.add_argument('--out',type=Path)
     args=parser.parse_args()
-    require(args.top>0,'--top must be positive')
-    out=(args.out or ROOT/f'Numerical/top{args.top}_prompt_flips').resolve()
+    if args.top is None and not args.all_improved:
+        args.top=10
+    require(args.top is None or args.top>0,'--top must be positive')
+    require(1 <= args.page_size <= 10,'--page-size must be between 1 and 10')
+    folder='all_prompt_flips' if args.all_improved else f'top{args.top}_prompt_flips'
+    out=(args.out or ROOT/'Numerical'/folder).resolve()
     run=ROOT/'Runs/stitching/mode_a'
     manifest=read_json(run/'run_manifest.json'); summary=read_json(run/'summary.json')
     require(summary['complete'] and not manifest['pilot'] and not manifest['include_secondary'],'Expected full main run')
@@ -186,9 +261,11 @@ def main():
             record_hashes[str(path.relative_to(ROOT)).replace('\\','/')]=sha(path)
     ranking=rank_prompts([records[('matcha',t['item_id'])] for t in tasks])
     eligible=[r for r in ranking if r['flip_count']>0]
-    require(len(eligible)>=args.top,f'Only {len(eligible)} prompts have any successful MATCHA layer; reduce --top')
+    count=len(eligible) if args.all_improved else args.top
+    require(count>0,'No prompts have a successful MATCHA layer')
+    require(len(eligible)>=count,f'Only {len(eligible)} prompts have any successful MATCHA layer; reduce --top')
     selected=[]
-    for rank,item in enumerate(eligible[:args.top],1):
+    for rank,item in enumerate(eligible[:count],1):
         info=metadata[item['item_id']]
         selected.append(dict(rank=rank,**item,question=info['question'],variant_id=info['variant_id'],
                              canonical_answer=info['canonical_answer'],gemma_correct_answer=info['gemma_correct_answer'],
@@ -196,7 +273,8 @@ def main():
                              target_correct_answer=info['ministral_correct_answer'],
                              correct_token_id=info['correct_token_id'],wrong_token_id=info['wrong_token_id']))
     import matplotlib
-    plot_manifest=dict(schema_version=1,exploratory=True,top=args.top,run_manifest_sha256=binding,
+    plot_manifest=dict(schema_version=2,exploratory=True,top=args.top,all_improved=args.all_improved,
+                       page_size=args.page_size,run_manifest_sha256=binding,
                        ranking='Number of successful MATCHA gemma_right target layers DESC; maximum margin gain among hits DESC; item_id ASC',
                        population='133 registered primary prompts; repeated questions retained as separate prompt wordings',
                        success='Saved argmax == frozen correct first token c; baseline was w',
@@ -233,8 +311,22 @@ def main():
                                           baseline_margin=base,patched_margin=target['margin'],
                                           margin_gain=target['margin']-base,correct_token_flip=target['hit'],winner=target['winner']))
         write_csv(out/'selected_prompt_trials.csv',cells)
-        draw_figures(out,selected,records,design)
-        lines=['# Top prompt flips (exploratory)', '',
+        pages=page_groups(selected,args.page_size)
+        if args.all_improved or len(pages)>1:
+            gains=[t['targets'][POPULATION]['margin']-records[(spec['id'],item['item_id'])]['baseline']['targets'][POPULATION]['margin']
+                   for item in selected for spec in specs if spec['kind']=='ridge'
+                   for t in records[(spec['id'],item['item_id'])]['conditions']['gemma_right']]
+            scale=max(abs(v) for v in gains) or 1
+            for i,page in enumerate(pages,1):
+                directory=out/'pages'/f'page_{i:02d}'
+                directory.mkdir(parents=True)
+                print(f'Plotting page {i}/{len(pages)}: ranks {page[0]["rank"]}–{page[-1]["rank"]}',flush=True)
+                draw_figures(directory,page,records,design,total=len(selected),ridge_limit=scale)
+            draw_all_overview(out,selected,records)
+            write_gallery(out,selected,pages)
+        else:
+            draw_figures(out,selected,records,design)
+        lines=['# Prompt flips (exploratory)', '',
                f'{len(eligible)} of 133 primary prompts flipped to the frozen correct first token under MATCHA at one or more layers.',
                f'These {len(selected)} examples are ranked by successful target-layer count, then maximum margin gain among successful layers, then item ID.',
                'All 25 layers and the frozen donor controls are shown. Multiple wordings of one question can appear.', '',
@@ -245,8 +337,12 @@ def main():
         lines += [f"| {r['rank']} | {r['item_id']} | {r['flip_count']}/25 | {r['max_success_margin_gain']:.3f} |" for r in selected]
         lines += ['', 'Full prompt text, original answers, token IDs, layers and control counts are in selected_prompts.csv/json.',
                   'Every saved trial for these examples, including all control donors and maps, is in selected_prompt_trials.csv.', '']
+        if args.all_improved or len(pages)>1:
+            lines += [f'All {len(selected)} selected prompts are included across {len(pages)} pages. Open index.html to browse.',
+                      'Ridge colors use the same scale on every page. Full overview: all_matcha_successful_layers.png/svg.', '']
         (out/'README.md').write_text('\n'.join(lines),encoding='utf-8')
-        atomic_json(out/'OUTPUTS.sha256.json',{p.name:sha(p) for p in sorted(out.iterdir()) if p.is_file() and p.name!='OUTPUTS.sha256.json'})
+        atomic_json(out/'OUTPUTS.sha256.json',{str(p.relative_to(out)).replace('\\','/'):sha(p)
+                                             for p in sorted(out.rglob('*')) if p.is_file() and p.name!='OUTPUTS.sha256.json'})
         print(f'OK: plotted {len(selected)} prompts; {len(eligible)}/133 have a MATCHA correct-token flip.')
         print('Output:',out)
 
