@@ -74,8 +74,17 @@ which Ministral layers, and does the best stitching depth line up with the two m
   sweep, train-only normalization, factorized closed-form ridge, validation-only selection,
   held-out metrics and plots, manifest binding, and epoch/source-layer resume. Nine synthetic
   CPU tests pass, including bitwise resume equivalence and agreement of ridge with a primal
-  solve. No production maps have been fitted yet; run the separate GPU pilot first. Default
+  solve. Production fitting and official 300-prompt held-out evaluation completed on the pod;
+  the full Maps/lima/ backup was extracted and independently verified locally. Validation-only
+  selections remain MATCHA T1/lr0.001 epoch 27 and same-layer lr0.001 epoch 31. Default
   full output Maps/lima/. See TRAINING.md for deployment, pilot, full run, and backup.
+- Numerical/frozen_maps.json binds those unchanged validation-selected checkpoints, the
+  normalizer, and registered ridge inference artifacts before TriviaQA collection/stitching.
+  Scripts/collect_triviaqa.py implements model-specific key sets (Gemma 902, Ministral 736),
+  all 26 block outputs at the last prompt token, exact frozen prompt-ID and first-token checks,
+  capture/readout equality, atomic checksummed records, and manifest-bound resume. Seven
+  synthetic CPU tests pass. The GPU pilot/full TriviaQA collection have not run yet.
+  See TRIVIAQA_COLLECTION.md. Mode A stitching and final repair analysis still need code.
 
 ## 3. Models (both verified in the earlier studies)
 

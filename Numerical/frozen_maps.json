@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "registration_commit": "ccdcd67d0f90b8b63a076ef9a23cfa6a9e45565d",
+  "training_implementation_commit": "385deea770a732a449d08ed8752d97b3521944d6",
+  "training_manifest_sha256": "4b172822c051e9fbafb0ee12c5f954136347b076760f78fc3886993dc4dd0d6e",
+  "training_summary_sha256": "867d1bc1407775073cd6a3e3f265b34f154e55b90da9c296186fcf066783db99",
+  "selection_split": "LIMA validation only",
+  "selected": {
+    "matcha": {
+      "config_id": "matcha_T1_lr0.001",
+      "best_validation_mse": 0.2218493220612702,
+      "best_epoch": 27,
+      "best_sha256": "85ec4cb1137187b5a17317a8f5b9205062fdc5da8e5ca798b9243c42686129c4"
+    },
+    "same_layer": {
+      "config_id": "same_layer_lr0.001",
+      "best_validation_mse": 0.2001775566460038,
+      "best_epoch": 31,
+      "best_sha256": "154e757b3e0986205a04ce154ea2c1df2b9d0a06f4b37f8e8004224a7fc0dd60"
+    }
+  },
+  "inference_artifact_sha256": {
+    "run_manifest.json": "4b172822c051e9fbafb0ee12c5f954136347b076760f78fc3886993dc4dd0d6e",
+    "selected.json": "45dba1f42b5d9213b57bfd9a0d97c602f80a667f6fab2070ed03ce9e014662e0",
+    "normalization.pt": "7298be05724c26c229758380d403eb241faf150e8524618699ab646696a87067",
+    "normalization.json": "75147ba18ffb00b1c456e83fdf320a797dee82bbec1e36c549532ff3738e7ae7",
+    "ridge/shared.pt": "a813c3dbaedb350f1655a4579b0372d1a46cf7876197d878766979b03f1fa1ee",
+    "ridge/shared.json": "75d070fe9499184d3be1aa292793d0df9f764f6820024c0a1a5b8c83486bfb9b",
+    "learned/matcha_T1_lr0.001/best.pt": "85ec4cb1137187b5a17317a8f5b9205062fdc5da8e5ca798b9243c42686129c4",
+    "learned/same_layer_lr0.001/best.pt": "154e757b3e0986205a04ce154ea2c1df2b9d0a06f4b37f8e8004224a7fc0dd60",
+    "ridge/source_08.pt": "985ad6bf42ba8d535cd4b6918c3add4d29f871b089849771e095f580a036bc7c",
+    "ridge/source_08.json": "5dd320a7c6a0345ee8b99d539383df15551fd5dafbd0906a6f8e029dc9a51f7c",
+    "ridge/source_12.pt": "e206479efb4a561eb31b658f340bce2e24c76b0519db95f18b22e3f80267c7df",
+    "ridge/source_12.json": "cacec4c8f5fa81393656b8007a9e7d0d8f97d8e795b667103769e90048112296",
+    "ridge/source_15.pt": "16332a26c86b5c908bacecd61e86e976b3ae6b2cdc79bc41409ad063ee353ebd",
+    "ridge/source_15.json": "6faf3de5970124f65873f85eb6685df70cee63d3655d2adae4c5c686a821578f",
+    "ridge/source_16.pt": "583f85780753c551fe61a245ed1816a3b1ef46ed6970c7273ce3004bff69c74b",
+    "ridge/source_16.json": "1ec855449b8c37a4c8988df2104d36ddb176fb976b726fda8518dea55a2f54d8",
+    "ridge/source_18.pt": "ecc8c7350c952b24af7224f3070a49186b7ea8d06f7dd0650d465fe94bb8116a",
+    "ridge/source_18.json": "2084c56ca92b12cf0bdfe8ac6e8d2e97fd03a256cbed51fab83e64939f524a34",
+    "ridge/source_22.pt": "409078f837a1c4c76093459e0f392fe40b592d650afd2a0cc26c904b8f2ce217",
+    "ridge/source_22.json": "4c5996fd2004750d4a8a0b2aa0a7bf79390719ad2d99e4ce6142b109fc999cc0"
+  },
+  "note": "Checkpoint choices unchanged from validation-only training selection. Frozen before TriviaQA collection or stitching; no refitting or result-based reselection."
+}
