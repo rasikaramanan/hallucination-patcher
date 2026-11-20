@@ -83,8 +83,17 @@ which Ministral layers, and does the best stitching depth line up with the two m
   Scripts/collect_triviaqa.py implements model-specific key sets (Gemma 902, Ministral 736),
   all 26 block outputs at the last prompt token, exact frozen prompt-ID and first-token checks,
   capture/readout equality, atomic checksummed records, and manifest-bound resume. Seven
-  synthetic CPU tests pass. The GPU pilot/full TriviaQA collection have not run yet.
-  See TRIVIAQA_COLLECTION.md. Mode A stitching and final repair analysis still need code.
+  synthetic CPU tests pass. Full TriviaQA collection completed and the local backup passed
+  `--verify-only`: all 902 Gemma and 736 Ministral prompts reproduced, zero first-token
+  mismatches, all exact capture/readout checks passed. Collection manifest SHA256:
+  9c3a9a7a29d2b427afec5f2a688d898ce0b972aa044b708d709681025bc5422d.
+  See TRIVIAQA_COLLECTION.md.
+- Scripts/stitch.py implements Mode A full replacement, all registered controls/maps/layers,
+  exact native self and cache/fresh-baseline checks, fixed norm-matched random directions,
+  mapped-vector caching, checksummed atomic records, and manifest-bound resume. Nine synthetic
+  CPU tests pass. Default is primary plus no-op targets; secondary requires an explicit
+  separate output. See STITCHING.md. The actual-model pilot/full stitching and final
+  question-balanced repair analysis have not run; the analysis script still needs writing.
 
 ## 3. Models (both verified in the earlier studies)
 
